@@ -7,7 +7,7 @@ Generates, for each of the six materials:
 Worn texture layout follows geometry.ryzen_miner_helmet (box UV):
   helmet cube 9x9x9 @ uv(0,0):  top x9-17 y0-8, bottom x18-26 y0-8,
       side strip y9-17: sideA x0-8 | front x9-17 | sideB x18-26 | back x27-35
-  lamp cube 2x2x1 @ uv(0,18).
+  lamp housing 4x4x1 @ uv(0,18); lens 3x3x0.5 per-face uv (front 12,18; bezel 15,18).
 
 Run:  python3 tools/gen_textures.py <RP dir>
 """
@@ -211,25 +211,32 @@ def make_armor(mat):
                 lvl = clamp(lvl, 2, 5)
                 c = ramp[noisy(lvl, u, r)]
             px[u, y] = c
-    # ridge continues down the front (above lamp) and back
-    for r in range(0, 2):
-        px[13, 9 + r] = ramp[5]
+    # ridge continues down the back (the front ridge is hidden by the lamp)
     for r in range(0, 4):
         px[31, 9 + r] = ramp[4]
-    # lamp bracket on the front (behind the lamp)
-    for r in range(4, 7):
-        for c in range(12, 15):
-            px[c, 9 + r] = STEEL[1] if c != 13 else STEEL[2]
-    px[13, 15] = STEEL[3]
 
-    # ---- lamp cube 2x2x1 @ uv(0,18)
-    px[1, 18], px[2, 18] = STEEL[3], STEEL[2]  # top
-    px[3, 18], px[4, 18] = STEEL[0], STEEL[0]  # bottom
-    px[0, 19], px[0, 20] = STEEL[2], STEEL[1]  # side
-    px[3, 19], px[3, 20] = STEEL[2], STEEL[1]  # side
-    px[4, 19], px[5, 19], px[4, 20], px[5, 20] = STEEL[1], STEEL[1], STEEL[0], STEEL[0]  # back
-    px[1, 19], px[2, 19] = BULB["W"], BULB["Y"]  # lens
-    px[1, 20], px[2, 20] = BULB["Y"], BULB["O"]
+    # ---- lamp housing: cube 4x4x1 @ uv(0,18), sits on the forehead
+    #   top x1-4 y18 | bottom x5-8 y18 | sides x0 & x5 y19-22 | front x1-4 y19-22 | back x6-9 y19-22
+    for i in range(4):
+        px[1 + i, 18] = ramp[5] if i == 0 else ramp[4]  # top
+        px[5 + i, 18] = ramp[0]  # bottom
+        px[6 + i, 19 + 0] = ramp[1]  # back
+        for r in range(1, 4):
+            px[6 + i, 19 + r] = ramp[1]
+    for r in range(4):
+        px[0, 19 + r] = ramp[3] if r < 2 else ramp[2]  # side
+        px[5, 19 + r] = ramp[3] if r < 2 else ramp[2]  # side
+    for r in range(4):  # front: rim around the lens (centre is covered by the lens)
+        for c in range(4):
+            edge_lit = r == 0 or c == 0
+            px[1 + c, 19 + r] = ramp[5] if (r == 0 and c == 0) else ramp[4] if edge_lit else ramp[2]
+
+    # ---- lens: cube 3x3x0.5, per-face UV. front x12-14 y18-20, bezel x15 y18
+    lens = ["WWY", "WYO", "YOD"]
+    for r, row in enumerate(lens):
+        for c, ch in enumerate(row):
+            px[12 + c, 18 + r] = BULB[ch]
+    px[15, 18] = STEEL[3]
     return im
 
 

@@ -1,13 +1,15 @@
 """Render preview images of the miner helmets (isometric, pixel-exact).
 
-Usage: python3 tools/render_preview.py <RP dir> <out dir> [<old RP dir for before/after>]
+Usage: python3 tools/render_preview.py <RP dir> <out dir> [--icon] [--lamp <old RP dir>] [--before-after <old RP dir>]
 """
+import json
 import math
 import sys
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
+GEO = "models/entity/ryzen_miner_helmet.geo.json"
 MATS = ["leather", "chainmail", "iron", "gold", "diamond", "netherite"]
 FONT_B = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 FONT_R = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
@@ -69,8 +71,31 @@ def draw_face(dr, tex, kind, origin, size, s, ox, oy):
             dr.polygon(poly, fill=fill, outline=fill)
 
 
-def render(armor, s=22, head=True):
-    """armor: 64x32 RGBA worn texture. Returns RGBA image of a head wearing it."""
+def load_cubes(geo_path):
+    geo = json.load(open(geo_path))["minecraft:geometry"][0]
+    cubes = []
+    for bone in geo["bones"]:
+        cubes += bone.get("cubes", [])
+    return cubes
+
+
+def cube_regions(cube):
+    """UV rectangles (x0,y0,x1,y1) for the faces we can see: up, north (front), west (viewer's right)."""
+    w, h, d = cube["size"]
+    uv = cube["uv"]
+    if isinstance(uv, dict):  # per-face UV
+        def r(name):
+            (u, v), (uw, uh) = uv[name]["uv"], uv[name]["uv_size"]
+            return (u, v, u + uw, v + uh)
+        return {"top": r("up"), "front": r("north"), "side": r("west")}
+    u, v = uv
+    return {"top": (u + d, v, u + d + w, v + d), "front": (u + d, v + d, u + d + w, v + d + h),
+            "side": (u + d + w, v + d, u + 2 * d + w, v + d + h)}
+
+
+def render(armor, geo_path, s=22, head=True):
+    """armor: 64x32 RGBA worn texture, geo_path: the helmet .geo.json.
+    Returns (RGBA image of a head wearing it, screen position of the lamp lens)."""
     W, H = int(16 * s), int(17 * s)
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     dr = ImageDraw.Draw(img)
@@ -80,13 +105,19 @@ def render(armor, s=22, head=True):
         for kind in ("top", "front", "side"):
             draw_face(dr, hf[kind], kind, (0.5, 0, 0.5), (8, 8, 8), s, ox, oy)
     a = armor.convert("RGBA")
-    regions = {"top": (9, 0, 18, 9), "front": (9, 9, 18, 18), "side": (18, 9, 27, 18)}
-    for kind in ("top", "front", "side"):
-        draw_face(dr, a.crop(regions[kind]), kind, (0, 0, 0), (9, 9, 9), s, ox, oy)
-    lamp = {"top": (1, 18, 3, 19), "front": (1, 19, 3, 21), "side": (3, 19, 4, 21)}
-    for kind in ("top", "front", "side"):
-        draw_face(dr, a.crop(lamp[kind]), kind, (3.5, 3, -1), (2, 2, 1), s, ox, oy)
-    return img, proj(4.5, 4, -1, s, ox, oy)
+    cubes = load_cubes(geo_path)
+    # draw back-to-front: the cube furthest forward (smallest z) last
+    cubes.sort(key=lambda c: -c["origin"][2])
+    lamp_pos = None
+    for c in cubes:
+        x, y, z = c["origin"]
+        origin = (x + 4.5, y - 24, z + 4.5)
+        for kind, box in cube_regions(c).items():
+            draw_face(dr, a.crop(box), kind, origin, tuple(c["size"]), s, ox, oy)
+        if c["size"][0] < 9:
+            w, h, _ = c["size"]
+            lamp_pos = proj(origin[0] + w / 2, origin[1] + h / 2, origin[2], s, ox, oy)
+    return img, lamp_pos
 
 
 def cave_bg(W, H):
@@ -122,7 +153,7 @@ def showcase(rp, out):
     tiles = []
     for i, m in enumerate(MATS):
         arm = Image.open(rp / f"textures/models/armor/{m}_miner_helmet.png")
-        r, lp = render(arm, s)
+        r, lp = render(arm, rp / GEO, s)
         col, row = i % 3, i // 3
         x = 230 + col * 540
         y = 150 + row * 430
@@ -158,7 +189,7 @@ def before_after(rp_new, rp_old, out):
         for i, m in enumerate(MATS):
             col, row = i % 3, i // 3
             cx, cy = x0 + 60 + col * 300, 160 + row * 450
-            r, _ = render(Image.open(rp / f"textures/models/armor/{m}_miner_helmet.png"), 15)
+            r, _ = render(Image.open(rp / f"textures/models/armor/{m}_miner_helmet.png"), rp / GEO, 15)
             img.alpha_composite(r, (cx, cy))
             icon = Image.open(rp / f"textures/items/{m}_miner_helmet.png").convert("RGBA").resize((96, 96), Image.NEAREST)
             img.alpha_composite(icon, (cx + 72, cy + 262))
@@ -166,9 +197,53 @@ def before_after(rp_new, rp_old, out):
     img.convert("RGB").save(out)
 
 
+def pack_icon(rp, out, mat="diamond", size=256):
+    img = cave_bg(size, size)
+    s = 13
+    r, lp = render(Image.open(rp / f"textures/models/armor/{mat}_miner_helmet.png"), rp / GEO, s)
+    x, y = (size - r.width) // 2 + 4, (size - r.height) // 2 + 14
+    img = Image.alpha_composite(img, glow((size, size), (x + lp[0], y + lp[1]), 150, (255, 214, 120), 170))
+    img.alpha_composite(r, (x, y))
+    img.alpha_composite(glow((size, size), (x + lp[0], y + lp[1]), 26, (255, 250, 220), 200))
+    img.save(out)
+    return img
+
+
+def lamp_compare(rp_new, rp_old, out):
+    """Close-up of the old (eye-level) lamp next to the new forehead lamp, plus the new pack icon."""
+    W, H = 1920, 1080
+    img = Image.new("RGBA", (W, H), (30, 28, 34, 255))
+    d = ImageDraw.Draw(img)
+    ft, fl, fs = (ImageFont.truetype(FONT_B, 46), ImageFont.truetype(FONT_B, 32), ImageFont.truetype(FONT_R, 24))
+    d.text((W // 2, 52), "New Forehead Lamp  +  New Pack Icon", font=ft, fill=(255, 226, 140), anchor="mm")
+    for i, (rp, label, note, colr) in enumerate((
+            (rp_old, "Before", "2x2 lamp at eye level", (210, 130, 130)),
+            (rp_new, "After", "4x4 housing + glass lens on the forehead", (130, 220, 150)))):
+        r, lp = render(Image.open(rp / "textures/models/armor/iron_miner_helmet.png"), rp / GEO, 34)
+        x, y = 40 + i * 600, 200
+        img.alpha_composite(glow((W, H), (x + lp[0], y + lp[1]), 200, (255, 214, 120), 90))
+        img.alpha_composite(r, (x, y))
+        d.text((x + r.width // 2, 150), label, font=fl, fill=colr, anchor="mm")
+        d.text((x + r.width // 2, y + r.height + 40), note, font=fs, fill=(225, 220, 210), anchor="mm")
+    d.line([(1250, 130), (1250, 1030)], fill=(80, 76, 90), width=4)
+    icon = pack_icon(rp_new, Path(out).with_name("_tmp_icon.png"))
+    Path(out).with_name("_tmp_icon.png").unlink()
+    big = icon.resize((512, 512), Image.NEAREST)
+    img.alpha_composite(big, (1330, 260))
+    d.rectangle([1328, 258, 1843, 773], outline=(120, 110, 90), width=3)
+    d.text((1586, 150), "Pack Icon", font=fl, fill=(255, 226, 140), anchor="mm")
+    d.text((1586, 820), "256 x 256", font=fs, fill=(225, 220, 210), anchor="mm")
+    img.convert("RGB").save(out)
+
+
 if __name__ == "__main__":
-    rp, outdir = Path(sys.argv[1]), Path(sys.argv[2])
+    args = sys.argv[1:]
+    rp, outdir = Path(args[0]), Path(args[1])
     outdir.mkdir(parents=True, exist_ok=True)
     showcase(rp, outdir / "showcase_v2.0.0.png")
-    if len(sys.argv) > 3:
-        before_after(rp, Path(sys.argv[3]), outdir / "before_after_v2.0.0.png")
+    if "--icon" in args:
+        pack_icon(rp, rp / "pack_icon.png")
+    if "--lamp" in args:
+        lamp_compare(rp, Path(args[args.index("--lamp") + 1]), outdir / "lamp_and_icon_v2.0.0.png")
+    if "--before-after" in args:
+        before_after(rp, Path(args[args.index("--before-after") + 1]), outdir / "before_after_v2.0.0.png")
