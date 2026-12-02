@@ -5,7 +5,7 @@
     "description": "pack.description",
     "uuid": "aa8e83c6-43fa-4bcd-9d52-2453a533e6d3",
     "version": [
-      2,
+      3,
       0,
       0
     ],
@@ -20,7 +20,7 @@
       "type": "data",
       "uuid": "688ce50d-8c79-4020-92cc-5b0ee9aca147",
       "version": [
-        2,
+        3,
         0,
         0
       ]
@@ -30,7 +30,7 @@
       "language": "javascript",
       "uuid": "6978fab6-e603-4e47-a0e3-58ef3c251a01",
       "version": [
-        2,
+        3,
         0,
         0
       ],
@@ -41,7 +41,7 @@
     {
       "uuid": "bec0c4f0-739a-4d47-b38b-36cd6d48896b",
       "version": [
-        2,
+        3,
         0,
         0
       ]

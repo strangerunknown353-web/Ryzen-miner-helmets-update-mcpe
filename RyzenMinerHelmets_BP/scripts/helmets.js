@@ -1,0 +1,121 @@
+import { EquipmentSlot } from "@minecraft/server";
+import { HELMETS, MINER_HELMET_TAG, SOUND } from "./config.js";
+import { request } from "./lights.js";
+import { getSettings, setSetting } from "./settings.js";
+import { playAt, particleAt, playerLightSpots } from "./fx.js";
+
+/**
+ * Miner helmet lamp: brightness per material, double-tap-sneak toggle, equip
+ * sound + first-time tip, low-durability flicker, dust motes, perks.
+ */
+
+const PROP_TIP_SHOWN = "ryzen:tip_shown";
+const DOUBLE_SNEAK_WINDOW_TICKS = 8;
+const LOW_DURABILITY = 0.1;
+
+/** playerId -> runtime state */
+const state = new Map();
+
+function getState(player) {
+  let s = state.get(player.id);
+  if (!s) {
+    s = { wasSneaking: false, lastSneakTick: -100, helmetId: undefined, lowWarnTick: -1000 };
+    state.set(player.id, s);
+  }
+  return s;
+}
+
+export function forgetHelmetState(playerId) {
+  state.delete(playerId);
+}
+
+export function getHelmet(player) {
+  const head = player.getComponent("equippable")?.getEquipment(EquipmentSlot.Head);
+  return head && head.hasTag(MINER_HELMET_TAG) ? head : undefined;
+}
+
+function durabilityLeft(item) {
+  const d = item.getComponent("durability");
+  if (!d || !d.maxDurability) return 1;
+  return 1 - d.damage / d.maxDurability;
+}
+
+export function toggleLamp(player, on) {
+  const settings = getSettings(player);
+  const turnOn = on ?? !settings.lamp;
+  setSetting(player, "lamp", turnOn);
+  if (settings.sounds) playAt(player.dimension, turnOn ? SOUND.on : SOUND.off, player.getHeadLocation());
+  player.onScreenDisplay.setActionBar(turnOn ? "§eMiner lamp: §aON" : "§eMiner lamp: §7OFF");
+}
+
+function handleSneakToggle(player, s, tick, helmet) {
+  const sneaking = player.isSneaking;
+  if (sneaking && !s.wasSneaking) {
+    if (helmet && tick - s.lastSneakTick <= DOUBLE_SNEAK_WINDOW_TICKS) {
+      toggleLamp(player);
+      s.lastSneakTick = -100; // a third tap starts a new double-tap
+    } else {
+      s.lastSneakTick = tick;
+    }
+  }
+  s.wasSneaking = sneaking;
+}
+
+function handleEquip(player, s, helmet, settings) {
+  const id = helmet?.typeId;
+  if (id && id !== s.helmetId) {
+    if (settings.sounds) playAt(player.dimension, SOUND.equip, player.getHeadLocation());
+    if (player.getDynamicProperty(PROP_TIP_SHOWN) !== true) {
+      player.setDynamicProperty(PROP_TIP_SHOWN, true);
+      player.sendMessage("§6[Miner Helmets]§r Double-tap §esneak§r to switch your lamp on or off.");
+    }
+  }
+  s.helmetId = id;
+}
+
+/** Called every update cycle for every player. */
+export function updateHelmet(player, tick) {
+  const s = getState(player);
+  const settings = getSettings(player);
+  const helmet = getHelmet(player);
+  handleEquip(player, s, helmet, settings);
+  handleSneakToggle(player, s, tick, helmet);
+  if (!helmet || !settings.lamp) return;
+
+  let level = (HELMETS[helmet.typeId] ?? { light: 14 }).light;
+
+  if (durabilityLeft(helmet) <= LOW_DURABILITY) {
+    if (tick - s.lowWarnTick >= 200) {
+      s.lowWarnTick = tick;
+      player.onScreenDisplay.setActionBar("§cYour miner helmet is about to break!");
+    }
+    if (Math.random() < 0.18) {
+      if (settings.sounds && Math.random() < 0.35) playAt(player.dimension, SOUND.flicker, player.getHeadLocation());
+      return; // dark for this cycle
+    }
+    if (Math.random() < 0.3) level = 10;
+  }
+
+  request(`p:${player.id}:helmet`, player.dimension.id, playerLightSpots(player), level);
+
+  if (settings.particles && tick % 10 === 0) {
+    const head = player.getHeadLocation();
+    const v = player.getViewDirection();
+    particleAt(player.dimension, "ryzen:lamp_motes", {
+      x: head.x + v.x * 1.6,
+      y: head.y + v.y * 1.6,
+      z: head.z + v.z * 1.6,
+    });
+  }
+}
+
+/** Called every 2 seconds. */
+export function applyPerks(player) {
+  const helmet = getHelmet(player);
+  const perk = helmet && HELMETS[helmet.typeId]?.perk;
+  if (perk === "haste") {
+    player.addEffect("haste", 60, { amplifier: 0, showParticles: false });
+  } else if (perk === "no_darkness") {
+    if (player.getEffect("darkness")) player.removeEffect("darkness");
+  }
+}
