@@ -19,6 +19,12 @@
     },
     "ryzen:netherite_miner_helmet": {
       "textures": "textures/items/netherite_miner_helmet"
+    },
+    "ryzen:copper_miner_helmet": {
+      "textures": "textures/items/copper_miner_helmet"
+    },
+    "ryzen:miner_flare": {
+      "textures": "textures/items/miner_flare"
     }
   }
 }

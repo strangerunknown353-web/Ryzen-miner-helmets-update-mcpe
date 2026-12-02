@@ -32,6 +32,12 @@ MATERIALS = {
         band=["#2a1a0d", "#3d2614", "#e3c48f"],  # dark, mid, stitch/rivet
         pattern="leather",
     ),
+    "copper": dict(
+        ramp=["#5a2814", "#8c4024", "#b65e38", "#d67b4f", "#eb996c", "#f9bf98"],
+        band=["#3b2a20", "#4f392c", "#ffd9bf"],
+        pattern="shine",
+        speckle="#4f9e88",  # verdigris
+    ),
     "chainmail": dict(
         ramp=["#1f1f24", "#3c3c44", "#5a5a63", "#7b7b85", "#a0a0a9", "#cdcdd4"],
         band=["#26262c", "#3a3a42", "#b8b8c0"],
@@ -65,6 +71,19 @@ BULB = {"W": hx("#fffde8"), "Y": hx("#ffe36b"), "O": hx("#f5a623"), "D": hx("#c4
 
 def clamp(v, lo=0, hi=5):
     return max(lo, min(hi, v))
+
+
+def add_speckle(im, m, seed, allowed):
+    """Sprinkle oxidation spots (copper) onto opaque, non-outline shell pixels."""
+    if "speckle" not in m:
+        return
+    rng = random.Random("speckle-" + seed)
+    px = im.load()
+    dark = hx(m["ramp"][0])
+    for y in range(im.height):
+        for x in range(im.width):
+            if px[x, y][3] and px[x, y] != dark and allowed(x, y) and rng.random() < 0.08:
+                px[x, y] = hx(m["speckle"])
 
 
 # ---------------------------------------------------------------- icons
@@ -137,6 +156,7 @@ def make_icon(mat):
         px[x, y] = ramp[5]
     if m["pattern"] in ("shine", "facet"):
         px[11, 5] = ramp[5]
+    add_speckle(im, m, "icon-" + mat, lambda x, y: ICON[y][x] == "D")
     return im
 
 
@@ -232,6 +252,7 @@ def make_armor(mat):
             px[1 + c, 19 + r] = ramp[5] if (r == 0 and c == 0) else ramp[4] if edge_lit else ramp[2]
 
     # ---- lens: cube 3x3x0.5, per-face UV. front x12-14 y18-20, bezel x15 y18
+    add_speckle(im, m, "armor-" + mat, lambda x, y: y < 18 and x < 36 and (x >= 9 or y >= 9) and not (y < 9 and x >= 18))
     lens = ["WWY", "WYO", "YOD"]
     for r, row in enumerate(lens):
         for c, ch in enumerate(row):
@@ -240,8 +261,74 @@ def make_armor(mat):
     return im
 
 
+def make_flare_block():
+    """16x16 texture for geometry.ryzen_flare: stick 2x9x2 @ uv(0,0).
+    top x2-3 y0-1 | bottom x4-5 y0-1 | sides y2-10 at x0-1, 2-3, 4-5, 6-7."""
+    im = Image.new("RGBA", (16, 16), T)
+    px = im.load()
+    red = [hx("#5e0f12"), hx("#8e1a1c"), hx("#c22a25"), hx("#e8473a")]
+    for x in range(2, 4):
+        for y in range(2):
+            px[x, y] = BULB["W"]
+    for x in range(4, 6):
+        for y in range(2):
+            px[x, y] = red[0]
+    for side in range(4):
+        for c in range(2):
+            x = side * 2 + c
+            for r in range(9):
+                y = 2 + r
+                if r == 0:
+                    col = BULB["W"] if c == 0 else BULB["Y"]
+                elif r == 1:
+                    col = BULB["O"]
+                elif r == 5:
+                    col = hx("#f2ead8")  # paper label
+                else:
+                    col = red[3 if c == 0 and side % 2 == 0 else 2] if r < 5 else red[1 if c else 2]
+                    if r == 8:
+                        col = red[0]
+                px[x, y] = col
+    return im
+
+
+FLARE_ICON = [
+    "................",
+    "...........gg...",
+    "..........gWYg..",
+    ".........gYWOg..",
+    "..........OOg...",
+    ".........RRo....",
+    "........RrRo....",
+    ".......RrRo.....",
+    "......PPPo......",
+    ".....RrRo.......",
+    "....RrRo........",
+    "...RrRo.........",
+    "..oRRo..........",
+    "..ooo...........",
+    "................",
+    "................",
+]
+
+
+def make_flare_icon():
+    im = Image.new("RGBA", (16, 16), T)
+    px = im.load()
+    pal = {"R": hx("#c22a25"), "r": hx("#e8473a"), "o": hx("#5e0f12"), "P": hx("#f2ead8"),
+           "g": hx("#ffd36b", 120), **BULB}
+    for y, row in enumerate(FLARE_ICON):
+        for x, ch in enumerate(row):
+            if ch != ".":
+                px[x, y] = pal[ch]
+    return im
+
+
 def main(rp):
     rp = Path(rp)
+    (rp / "textures/blocks").mkdir(parents=True, exist_ok=True)
+    make_flare_block().save(rp / "textures/blocks/miner_flare.png")
+    make_flare_icon().save(rp / "textures/items/miner_flare.png")
     for mat in MATERIALS:
         make_icon(mat).save(rp / "textures/items" / f"{mat}_miner_helmet.png")
         make_armor(mat).save(rp / "textures/models/armor" / f"{mat}_miner_helmet.png")

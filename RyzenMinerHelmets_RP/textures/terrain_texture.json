@@ -6,6 +6,9 @@
   "texture_data": {
     "ryzen_invisible": {
       "textures": "textures/blocks/ryzen_invisible"
+    },
+    "ryzen_miner_flare": {
+      "textures": "textures/blocks/miner_flare"
     }
   }
 }

@@ -10,7 +10,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 GEO = "models/entity/ryzen_miner_helmet.geo.json"
-MATS = ["leather", "chainmail", "iron", "gold", "diamond", "netherite"]
+MATS = ["leather", "copper", "chainmail", "iron", "gold", "diamond", "netherite"]
 FONT_B = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 FONT_R = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 C30, S30 = math.cos(math.radians(30)), math.sin(math.radians(30))
@@ -148,15 +148,18 @@ def glow(size, center, radius, color, alpha):
 def showcase(rp, out):
     W, H = 1920, 1080
     img = cave_bg(W, H)
-    s = 20
+    s = 17
     lights = []
     tiles = []
-    for i, m in enumerate(MATS):
+    mats = [m for m in MATS if (rp / f"textures/models/armor/{m}_miner_helmet.png").exists()]
+    per_row = 4 if len(mats) > 6 else 3
+    for i, m in enumerate(mats):
         arm = Image.open(rp / f"textures/models/armor/{m}_miner_helmet.png")
         r, lp = render(arm, rp / GEO, s)
-        col, row = i % 3, i // 3
-        x = 230 + col * 540
-        y = 150 + row * 430
+        col, row = i % per_row, i // per_row
+        in_row = min(per_row, len(mats) - row * per_row)
+        x = int(W / 2 - in_row * 450 / 2 + col * 450 + 60)
+        y = 160 + row * 450
         tiles.append((r, (x, y), m))
         lights.append((x + lp[0], y + lp[1]))
     for c in lights:
@@ -166,10 +169,10 @@ def showcase(rp, out):
     for r, (x, y), m in tiles:
         img.alpha_composite(r, (x, y))
         icon = Image.open(rp / f"textures/items/{m}_miner_helmet.png").convert("RGBA").resize((64, 64), Image.NEAREST)
-        img.alpha_composite(icon, (x + 330, y + 270))
-        d.text((x + 175, y + 365), f"{m.capitalize()} Miner Helmet", font=fs, fill=(245, 235, 210), anchor="mm")
+        img.alpha_composite(icon, (x + 280, y + 230))
+        d.text((x + 150, y + 330), f"{m.capitalize()} Miner Helmet", font=fs, fill=(245, 235, 210), anchor="mm")
     d.text((W // 2, 60), "RYZEN MINER HELMETS  2.0.0", font=ImageFont.truetype(FONT_B, 54), fill=(255, 226, 140), anchor="mm")
-    d.text((W // 2, 112), "Texture Overhaul", font=fb, fill=(230, 220, 200), anchor="mm")
+    d.text((W // 2, 112), "New textures  •  Copper helmet  •  Forehead lamp", font=fb, fill=(230, 220, 200), anchor="mm")
     img.convert("RGB").save(out)
 
 
@@ -236,11 +239,95 @@ def lamp_compare(rp_new, rp_old, out):
     img.convert("RGB").save(out)
 
 
+def flare_render(rp, s=30):
+    """Isometric render of the Miner's Flare block."""
+    tex = Image.open(rp / "textures/blocks/miner_flare.png").convert("RGBA")
+    cube = json.load(open(rp / "models/blocks/ryzen_flare.geo.json"))["minecraft:geometry"][0]["bones"][0]["cubes"][0]
+    img = Image.new("RGBA", (int(6 * s), int(14 * s)), (0, 0, 0, 0))
+    dr = ImageDraw.Draw(img)
+    ox, oy = 1.5 * s, 12.5 * s
+    for kind, box in cube_regions(cube).items():
+        draw_face(dr, tex.crop(box), kind, (0, 0, 0), tuple(cube["size"]), s, ox, oy)
+    return img, proj(1, 9, 1, s, ox, oy)
+
+
+def features(rp, out):
+    W, H = 1920, 1080
+    img = cave_bg(W, H)
+    shade = Image.new("RGBA", (W, H), (10, 8, 14, 150))
+    img = Image.alpha_composite(img, shade)
+    ft, fh, fb = ImageFont.truetype(FONT_B, 50), ImageFont.truetype(FONT_B, 32), ImageFont.truetype(FONT_R, 24)
+    fs = ImageFont.truetype(FONT_R, 22)
+    d = ImageDraw.Draw(img)
+    d.text((W // 2, 58), "What's New in 2.0.0", font=ft, fill=(255, 226, 140), anchor="mm")
+
+    def card(x, y, w, h, title):
+        d.rounded_rectangle([x, y, x + w, y + h], 18, fill=(36, 32, 42, 235), outline=(120, 104, 70), width=3)
+        d.text((x + 24, y + 22), title, font=fh, fill=(255, 214, 120))
+
+    # card 1: copper helmet
+    card(60, 120, 560, 450, "NEW: Copper Miner Helmet")
+    r, lp = render(Image.open(rp / "textures/models/armor/copper_miner_helmet.png"), rp / GEO, 15)
+    img.alpha_composite(glow((W, H), (100 + lp[0], 190 + lp[1]), 180, (255, 214, 120), 110))
+    img.alpha_composite(r, (100, 190))
+    icon = Image.open(rp / "textures/items/copper_miner_helmet.png").convert("RGBA").resize((96, 96), Image.NEAREST)
+    img.alpha_composite(icon, (430, 220))
+    for i, line in enumerate(["Copper ingots + torch", "Light level 11", "121 durability"]):
+        d.text((362, 360 + i * 36), line, font=fs, fill=(230, 225, 215))
+
+    # card 2: miner's flare
+    card(660, 120, 560, 450, "NEW: Miner's Flare")
+    fr, tip = flare_render(rp, 26)
+    fx, fy = 760, 165
+    img.alpha_composite(glow((W, H), (fx + tip[0], fy + tip[1]), 210, (255, 120, 60), 150))
+    img.alpha_composite(fr, (fx, fy))
+    import random
+    rr = random.Random(3)
+    for _ in range(26):
+        sx = fx + tip[0] + rr.gauss(0, 30)
+        sy = fy + tip[1] - abs(rr.gauss(0, 30))
+        if sy < 215:
+            continue
+        c = rr.choice([(255, 242, 176), (255, 160, 60), (255, 210, 90)])
+        d.rectangle([sx, sy, sx + 6, sy + 6], fill=c)
+    ficon = Image.open(rp / "textures/items/miner_flare.png").convert("RGBA").resize((96, 96), Image.NEAREST)
+    img.alpha_composite(ficon, (1040, 230))
+    for i, line in enumerate(["Place it anywhere", "Light 15, sparks + smoke", "Burns out after 2 min", "Torch + redstone", "+ gunpowder = 4"]):
+        d.text((925, 340 + i * 36), line, font=fs, fill=(230, 225, 215))
+
+    # card 3: lamp
+    card(1260, 120, 600, 450, "Smarter Lamp")
+    lines = ["Double-tap SNEAK to switch on/off", "Click sounds + equip clank",
+             "Dust motes float in the beam", "Lens pulses gently",
+             "Flickers + warns at low durability"]
+    for i, line in enumerate(lines):
+        d.text((1290, 190 + i * 44), "• " + line, font=fb, fill=(230, 225, 215))
+
+    # card 4: brightness per material + perks
+    card(60, 610, 1800, 420, "Brightness by Material  +  Perks")
+    levels = [("leather", 10), ("copper", 11), ("chainmail", 11), ("iron", 12), ("gold", 13), ("diamond", 14), ("netherite", 15)]
+    for i, (m, lv) in enumerate(levels):
+        x = 120 + i * 180
+        bh = (lv - 8) * 34
+        icon = Image.open(rp / f"textures/items/{m}_miner_helmet.png").convert("RGBA").resize((80, 80), Image.NEAREST)
+        base = 985
+        d.rectangle([x + 20, base - 90 - bh, x + 60, base - 90], fill=(255, 200 + (lv - 10) * 10, 90 + (lv - 10) * 25))
+        d.text((x + 40, base - 110 - bh), str(lv), font=fh, fill=(255, 240, 200), anchor="mm")
+        img.alpha_composite(icon, (x, base - 85))
+    d.text((1420, 720), "Gold:  Haste I", font=fh, fill=(255, 214, 90))
+    d.text((1420, 780), "Netherite:", font=fh, fill=(200, 180, 190))
+    d.text((1420, 822), "immune to Darkness", font=fb, fill=(230, 225, 215))
+    d.text((1420, 860), "(Warden, shriekers)", font=fb, fill=(180, 175, 170))
+    img.convert("RGB").save(out)
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
     rp, outdir = Path(args[0]), Path(args[1])
     outdir.mkdir(parents=True, exist_ok=True)
     showcase(rp, outdir / "showcase_v2.0.0.png")
+    if "--features" in args:
+        features(rp, outdir / "whats_new_v2.0.0.png")
     if "--icon" in args:
         pack_icon(rp, rp / "pack_icon.png")
     if "--lamp" in args:

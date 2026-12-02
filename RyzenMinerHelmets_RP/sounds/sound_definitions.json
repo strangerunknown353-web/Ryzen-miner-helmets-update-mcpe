@@ -1,0 +1,77 @@
+{
+  "format_version": "1.14.0",
+  "sound_definitions": {
+    "ryzen.lamp_on": {
+      "category": "player",
+      "min_distance": 1.0,
+      "max_distance": 16.0,
+      "sounds": [
+        {
+          "name": "sounds/ryzen/lamp_on",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "ryzen.lamp_off": {
+      "category": "player",
+      "min_distance": 1.0,
+      "max_distance": 16.0,
+      "sounds": [
+        {
+          "name": "sounds/ryzen/lamp_off",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "ryzen.helmet_equip": {
+      "category": "player",
+      "min_distance": 1.0,
+      "max_distance": 16.0,
+      "sounds": [
+        {
+          "name": "sounds/ryzen/helmet_equip",
+          "volume": 0.8,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "ryzen.lamp_flicker": {
+      "category": "player",
+      "min_distance": 1.0,
+      "max_distance": 16.0,
+      "sounds": [
+        {
+          "name": "sounds/ryzen/lamp_flicker",
+          "volume": 0.6,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "ryzen.flare_ignite": {
+      "category": "block",
+      "min_distance": 1.0,
+      "max_distance": 16.0,
+      "sounds": [
+        {
+          "name": "sounds/ryzen/flare_ignite",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "ryzen.flare_burnout": {
+      "category": "block",
+      "min_distance": 1.0,
+      "max_distance": 16.0,
+      "sounds": [
+        {
+          "name": "sounds/ryzen/flare_burnout",
+          "volume": 0.7,
+          "load_on_low_memory": true
+        }
+      ]
+    }
+  }
+}

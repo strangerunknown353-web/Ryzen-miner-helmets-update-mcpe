@@ -1,7 +1,8 @@
 pack.name=RyzenMinerHelmets
-pack.description=v2.0.0 - Miner Helmets with dynamic lighting. Reworked textures for all six materials!
+pack.description=v2.0.0 - Miner Helmets with dynamic lighting. New textures, Copper helmet, Miner's Flares, lamp toggle, sounds and effects!
 
 item.ryzen:leather_miner_helmet=Leather Miner Helmet
+item.ryzen:copper_miner_helmet=Copper Miner Helmet
 item.ryzen:chainmail_miner_helmet=Chainmail Miner Helmet
 item.ryzen:iron_miner_helmet=Iron Miner Helmet
 item.ryzen:gold_miner_helmet=Gold Miner Helmet
@@ -9,8 +10,12 @@ item.ryzen:diamond_miner_helmet=Diamond Miner Helmet
 item.ryzen:netherite_miner_helmet=Netherite Miner Helmet
 
 item.ryzen:leather_miner_helmet.name=Leather Miner Helmet
+item.ryzen:copper_miner_helmet.name=Copper Miner Helmet
 item.ryzen:chainmail_miner_helmet.name=Chainmail Miner Helmet
 item.ryzen:iron_miner_helmet.name=Iron Miner Helmet
 item.ryzen:gold_miner_helmet.name=Gold Miner Helmet
 item.ryzen:diamond_miner_helmet.name=Diamond Miner Helmet
 item.ryzen:netherite_miner_helmet.name=Netherite Miner Helmet
+
+item.ryzen:miner_flare.name=Miner's Flare
+tile.ryzen:miner_flare.name=Miner's Flare

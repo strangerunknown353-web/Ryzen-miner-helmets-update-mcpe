@@ -1,5 +1,5 @@
 {
-  "format_version": "1.8.0",
+  "format_version": "1.10.0",
   "minecraft:attachable": {
     "description": {
       "identifier": "ryzen:diamond_miner_helmet",
@@ -14,8 +14,14 @@
       "geometry": {
         "default": "geometry.ryzen_miner_helmet"
       },
+      "animations": {
+        "lamp_pulse": "animation.ryzen_miner_helmet.lamp_pulse"
+      },
       "scripts": {
-        "parent_setup": "v.helmet_layer_visible = false;"
+        "parent_setup": "v.helmet_layer_visible = false;",
+        "animate": [
+          "lamp_pulse"
+        ]
       },
       "render_controllers": [
         "controller.render.armor.v2"

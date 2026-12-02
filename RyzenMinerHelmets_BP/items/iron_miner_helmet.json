@@ -39,7 +39,6 @@
       "minecraft:tags": {
         "tags": [
           "minecraft:is_armor",
-          "minecraft:trimmable_armors",
           "ryzen:miner_helmet"
         ]
       }
