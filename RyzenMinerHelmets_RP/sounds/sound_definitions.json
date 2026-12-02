@@ -108,6 +108,30 @@
           "load_on_low_memory": true
         }
       ]
+    },
+    "ryzen.signal_burst": {
+      "category": "block",
+      "min_distance": 4.0,
+      "max_distance": 96.0,
+      "sounds": [
+        {
+          "name": "sounds/ryzen/signal_burst",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "ryzen.glow_bomb": {
+      "category": "player",
+      "min_distance": 1.0,
+      "max_distance": 24.0,
+      "sounds": [
+        {
+          "name": "sounds/ryzen/glow_bomb",
+          "volume": 1.0,
+          "load_on_low_memory": true
+        }
+      ]
     }
   }
 }

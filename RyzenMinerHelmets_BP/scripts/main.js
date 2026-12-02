@@ -5,6 +5,7 @@ import { updateHelmet, applyPerks, forgetHelmetState } from "./helmets.js";
 import { updateHandheld, updateDroppedItems } from "./handheld.js";
 import { initFlares } from "./flares.js";
 import { initModules, forgetModuleState } from "./modules.js";
+import { initThrowables } from "./throwables.js";
 import { forgetPlayer } from "./settings.js";
 
 /**
@@ -15,7 +16,8 @@ import { forgetPlayer } from "./settings.js";
  *  lights.js    light manager: merges every light request, places/cleans light blocks
  *  helmets.js   helmet lamp, toggle, low-durability flicker, perks
  *  handheld.js  light from held items and glowing dropped items
- *  flares.js    Miner's Flare
+ *  flares.js    Miner's / Soul / Signal Flares
+ *  throwables.js Glow Bomb
  *  modules.js   helmet upgrade modules (beam, ore scanner, night optics, wide lens, self-repair, auto-lamp)
  */
 
@@ -67,3 +69,4 @@ world.beforeEvents.playerLeave.subscribe((event) => {
 
 initFlares();
 initModules();
+initThrowables();

@@ -38,6 +38,17 @@ MATERIALS = {
         pattern="shine",
         speckle="#4f9e88",  # verdigris
     ),
+    "amethyst": dict(
+        ramp=["#2e1650", "#4d2a80", "#6e44ad", "#9268d1", "#b896ec", "#e2ccff"],
+        band=["#24123f", "#3a2063", "#fbe8ff"],
+        pattern="facet",
+    ),
+    "glowstone": dict(
+        ramp=["#5c3a10", "#8f5d1c", "#c18a33", "#e6b553", "#f8d77f", "#fff3c4"],
+        band=["#4a2e0c", "#6b4415", "#fffbe0"],
+        pattern="rough",
+        speckle="#fff8d0",
+    ),
     "chainmail": dict(
         ramp=["#1f1f24", "#3c3c44", "#5a5a63", "#7b7b85", "#a0a0a9", "#cdcdd4"],
         band=["#26262c", "#3a3a42", "#b8b8c0"],
@@ -261,15 +272,25 @@ def make_armor(mat):
     return im
 
 
-def make_flare_block():
+FLARE_STYLES = {
+    "miner_flare": dict(body=["#5e0f12", "#8e1a1c", "#c22a25", "#e8473a"], tip=("W", "Y", "O"), label="#f2ead8"),
+    "soul_flare": dict(body=["#0b2633", "#14506a", "#1f8fa8", "#3fd6e8"], tip=("W", "C", "B"), label="#d8f6ff"),
+    "signal_flare": dict(body=["#6a2a00", "#b04a0a", "#ff7a1a", "#ffa24a"], tip=("W", "Y", "O"), label="#ffffff"),
+}
+TIP_COLORS = {"W": "#fffde8", "Y": "#ffe36b", "O": "#f5a623", "C": "#bff6ff", "B": "#3fd6e8"}
+
+
+def make_flare_block(style="miner_flare"):
     """16x16 texture for geometry.ryzen_flare: stick 2x9x2 @ uv(0,0).
     top x2-3 y0-1 | bottom x4-5 y0-1 | sides y2-10 at x0-1, 2-3, 4-5, 6-7."""
     im = Image.new("RGBA", (16, 16), T)
     px = im.load()
-    red = [hx("#5e0f12"), hx("#8e1a1c"), hx("#c22a25"), hx("#e8473a")]
+    st = FLARE_STYLES[style]
+    red = [hx(c) for c in st["body"]]
+    tip = [hx(TIP_COLORS[c]) for c in st["tip"]]
     for x in range(2, 4):
         for y in range(2):
-            px[x, y] = BULB["W"]
+            px[x, y] = tip[0]
     for x in range(4, 6):
         for y in range(2):
             px[x, y] = red[0]
@@ -279,11 +300,11 @@ def make_flare_block():
             for r in range(9):
                 y = 2 + r
                 if r == 0:
-                    col = BULB["W"] if c == 0 else BULB["Y"]
+                    col = tip[0] if c == 0 else tip[1]
                 elif r == 1:
-                    col = BULB["O"]
-                elif r == 5:
-                    col = hx("#f2ead8")  # paper label
+                    col = tip[2]
+                elif r == 5 or (style == "signal_flare" and r == 3):
+                    col = hx(st["label"])  # paper label / reflective stripe
                 else:
                     col = red[3 if c == 0 and side % 2 == 0 else 2] if r < 5 else red[1 if c else 2]
                     if r == 8:
@@ -312,11 +333,14 @@ FLARE_ICON = [
 ]
 
 
-def make_flare_icon():
+def make_flare_icon(style="miner_flare"):
     im = Image.new("RGBA", (16, 16), T)
     px = im.load()
-    pal = {"R": hx("#c22a25"), "r": hx("#e8473a"), "o": hx("#5e0f12"), "P": hx("#f2ead8"),
-           "g": hx("#ffd36b", 120), **BULB}
+    st = FLARE_STYLES[style]
+    tip = [hx(TIP_COLORS[c]) for c in st["tip"]]
+    glow = "#9fefff" if style == "soul_flare" else "#ffd36b"
+    pal = {"R": hx(st["body"][2]), "r": hx(st["body"][3]), "o": hx(st["body"][0]), "P": hx(st["label"]),
+           "g": hx(glow, 120), "W": tip[0], "Y": tip[1], "O": tip[2]}
     for y, row in enumerate(FLARE_ICON):
         for x, ch in enumerate(row):
             if ch != ".":
@@ -405,14 +429,82 @@ def make_wrench_icon():
     return im
 
 
+# ---------------------------------------------------------------- v3 path markers
+MARKER_COLORS = {"white": "#e8eef5", "red": "#e8473a", "yellow": "#ffd23f", "lime": "#7be36b",
+                 "blue": "#3f7bff", "purple": "#a35cff"}
+MARKER_BLOCK = [".oooooo.", "oDDDDDDo", "oDdLLdDo", "oDLWLLDo", "oDLLLLDo", "oDdLLdDo", "oDDDDDDo", ".oooooo."]
+MARKER_ICON = [
+    "..oooooooo..", ".oDDDDDDDDo.", "oDDddLLddDDo", "oDdLLWWLLdDo", "oDdLWWLLLdDo", "oDLLWLLLLLDo",
+    "oDLLLLLLLLDo", "oDdLLLLLLdDo", "oDddLLLLddDo", "oDDddddddDDo", ".oDDDDDDDDo.", "..oooooooo..",
+]
+
+
+def _mix(c, other, k):
+    return tuple(int(c[i] * (1 - k) + other[i] * k) for i in range(3)) + (255,)
+
+
+def marker_palette(color):
+    c = hx(color)
+    return {"o": hx("#2b2b31"), "D": _mix(c, (0, 0, 0), 0.45), "d": _mix(c, (0, 0, 0), 0.2), "L": c,
+            "W": _mix(c, (255, 255, 255), 0.75)}
+
+
+def make_marker(color, design, offset):
+    im = Image.new("RGBA", (16, 16), T)
+    px = im.load()
+    pal = marker_palette(color)
+    for y, row in enumerate(design):
+        for x, ch in enumerate(row):
+            if ch != ".":
+                px[offset + x, offset + y] = pal[ch]
+    return im
+
+
+GLOW_BOMB = [
+    "................",
+    "......ffF.......",
+    "......oFo.......",
+    "....ooGGGGoo....",
+    "...oGGYYYYGGo...",
+    "..oGYWWYYYYYGo..",
+    "..oGYWWYYYYYGo..",
+    "..oGYYYYYYYYGo..",
+    "..oGYYYYYYYOGo..",
+    "..oGYYYYYYOOGo..",
+    "...oGYYYYOOGo...",
+    "...oGGYYOOGGo...",
+    "....ooGGGGoo....",
+    "......oooo......",
+    "................",
+    "................",
+]
+
+
+def make_glow_bomb_icon():
+    im = Image.new("RGBA", (16, 16), T)
+    px = im.load()
+    pal = {"o": hx("#3a3020"), "G": hx("#c9e6c0"), "Y": hx("#ffe36b"), "W": hx("#fffde8"), "O": hx("#f5a623"),
+           "f": hx("#8c4024"), "F": hx("#ffb733")}
+    for y, row in enumerate(GLOW_BOMB):
+        for x, ch in enumerate(row):
+            if ch != ".":
+                px[x, y] = pal[ch]
+    return im
+
+
 def main(rp):
     rp = Path(rp)
+    for name, color in MARKER_COLORS.items():
+        make_marker(color, MARKER_BLOCK, 4).save(rp / "textures/blocks" / f"path_marker_{name}.png")
+        make_marker(color, MARKER_ICON, 2).save(rp / "textures/items" / f"path_marker_{name}.png")
     for key in MODULE_SYMBOLS:
         make_module_icon(key).save(rp / "textures/items" / f"module_{key}.png")
     make_wrench_icon().save(rp / "textures/items/module_wrench.png")
     (rp / "textures/blocks").mkdir(parents=True, exist_ok=True)
-    make_flare_block().save(rp / "textures/blocks/miner_flare.png")
-    make_flare_icon().save(rp / "textures/items/miner_flare.png")
+    for style in FLARE_STYLES:
+        make_flare_block(style).save(rp / "textures/blocks" / f"{style}.png")
+        make_flare_icon(style).save(rp / "textures/items" / f"{style}.png")
+    make_glow_bomb_icon().save(rp / "textures/items/glow_bomb.png")
     for mat in MATERIALS:
         make_icon(mat).save(rp / "textures/items" / f"{mat}_miner_helmet.png")
         make_armor(mat).save(rp / "textures/models/armor" / f"{mat}_miner_helmet.png")

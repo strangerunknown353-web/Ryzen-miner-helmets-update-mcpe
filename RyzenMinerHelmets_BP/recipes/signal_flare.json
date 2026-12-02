@@ -1,0 +1,26 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "ryzen:signal_flare"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "ryzen:miner_flare"
+      },
+      {
+        "item": "minecraft:firework_rocket"
+      },
+      {
+        "item": "minecraft:gunpowder"
+      }
+    ],
+    "result": {
+      "item": "ryzen:signal_flare",
+      "count": 2
+    }
+  }
+}

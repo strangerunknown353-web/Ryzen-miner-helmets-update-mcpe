@@ -28,3 +28,31 @@ item.ryzen:module_wide_lens.name=Wide Lens Module
 item.ryzen:module_self_repair.name=Self-Repair Cell Module
 item.ryzen:module_auto_lamp.name=Auto-Lamp Module
 item.ryzen:module_wrench.name=Module Wrench
+
+## New helmets (v3)
+item.ryzen:amethyst_miner_helmet=Amethyst Miner Helmet
+item.ryzen:amethyst_miner_helmet.name=Amethyst Miner Helmet
+item.ryzen:glowstone_miner_helmet=Glowstone Miner Helmet
+item.ryzen:glowstone_miner_helmet.name=Glowstone Miner Helmet
+
+## Cave path markers (v3)
+tile.ryzen:path_marker_white.name=White Path Marker
+item.ryzen:path_marker_white.name=White Path Marker
+tile.ryzen:path_marker_red.name=Red Path Marker
+item.ryzen:path_marker_red.name=Red Path Marker
+tile.ryzen:path_marker_yellow.name=Yellow Path Marker
+item.ryzen:path_marker_yellow.name=Yellow Path Marker
+tile.ryzen:path_marker_lime.name=Lime Path Marker
+item.ryzen:path_marker_lime.name=Lime Path Marker
+tile.ryzen:path_marker_blue.name=Blue Path Marker
+item.ryzen:path_marker_blue.name=Blue Path Marker
+tile.ryzen:path_marker_purple.name=Purple Path Marker
+item.ryzen:path_marker_purple.name=Purple Path Marker
+
+## Flares & throwables (v3)
+item.ryzen:soul_flare.name=Soul Flare
+tile.ryzen:soul_flare.name=Soul Flare
+item.ryzen:signal_flare.name=Signal Flare
+tile.ryzen:signal_flare.name=Signal Flare
+item.ryzen:glow_bomb.name=Glow Bomb
+entity.ryzen:glow_bomb.name=Glow Bomb

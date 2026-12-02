@@ -1,5 +1,5 @@
 import { ItemStack } from "@minecraft/server";
-import { planInstall, writeModules, getModules, findBestOre, slotsOf } from "./modules.js";
+import { planInstall, writeModules, getModules, findBestOre, slotsOf, activeModules } from "./modules.js";
 let ok = 0, bad = 0;
 const check = (name, cond) => { (cond ? ok++ : bad++); console.log((cond ? "PASS " : "FAIL ") + name); };
 
@@ -30,6 +30,15 @@ const world = new Map([["2|0|0", "minecraft:iron_ore"], ["0|-4|0", "minecraft:de
 const best = findBestOre((x, y, z) => world.get(`${x}|${y}|${z}`), { x: 0, y: 0, z: 0 }, 6);
 check("most valuable ore wins, then closest", best && best.info.label === "Diamond" && best.dy === -4);
 check("nothing found -> undefined", findBestOre(() => "minecraft:stone", { x: 0, y: 0, z: 0 }, 2) === undefined);
+
+// built-in modules (v3 helmets)
+const ame = new ItemStack("ryzen:amethyst_miner_helmet");
+check("amethyst has scanner built in", activeModules(ame).join() === "scanner");
+check("can't install a built-in module", !planInstall(ame, "ryzen:module_ore_scanner").ok);
+const p2 = planInstall(ame, "ryzen:module_beam_lens");
+writeModules(ame, p2.keys);
+check("built-in + installed both active", activeModules(ame).join() === "scanner,beam");
+check("lore mentions built-in", ame.getLore()[0].includes("Built-in: Ore Scanner"));
 
 console.log(`\n${ok} passed, ${bad} failed`);
 process.exit(bad ? 1 : 0);

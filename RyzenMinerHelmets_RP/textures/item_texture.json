@@ -46,6 +46,39 @@
     },
     "ryzen:module_wrench": {
       "textures": "textures/items/module_wrench"
+    },
+    "ryzen:amethyst_miner_helmet": {
+      "textures": "textures/items/amethyst_miner_helmet"
+    },
+    "ryzen:glowstone_miner_helmet": {
+      "textures": "textures/items/glowstone_miner_helmet"
+    },
+    "ryzen:path_marker_white": {
+      "textures": "textures/items/path_marker_white"
+    },
+    "ryzen:path_marker_red": {
+      "textures": "textures/items/path_marker_red"
+    },
+    "ryzen:path_marker_yellow": {
+      "textures": "textures/items/path_marker_yellow"
+    },
+    "ryzen:path_marker_lime": {
+      "textures": "textures/items/path_marker_lime"
+    },
+    "ryzen:path_marker_blue": {
+      "textures": "textures/items/path_marker_blue"
+    },
+    "ryzen:path_marker_purple": {
+      "textures": "textures/items/path_marker_purple"
+    },
+    "ryzen:soul_flare": {
+      "textures": "textures/items/soul_flare"
+    },
+    "ryzen:signal_flare": {
+      "textures": "textures/items/signal_flare"
+    },
+    "ryzen:glow_bomb": {
+      "textures": "textures/items/glow_bomb"
     }
   }
 }

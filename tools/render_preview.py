@@ -10,7 +10,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 GEO = "models/entity/ryzen_miner_helmet.geo.json"
-MATS = ["leather", "copper", "chainmail", "iron", "gold", "diamond", "netherite"]
+MATS = ["leather", "copper", "chainmail", "amethyst", "glowstone", "iron", "gold", "diamond", "netherite"]
 FONT_B = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 FONT_R = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 C30, S30 = math.cos(math.radians(30)), math.sin(math.radians(30))

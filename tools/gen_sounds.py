@@ -118,7 +118,26 @@ def ore_ping():
     return (ping + echo) * np.clip(tt / 0.004, 0, 1) * 0.5
 
 
+def signal_burst():
+    tt = t(1.6)
+    boom = lowpass(rng.normal(0, 1, tt.size), 0.04) * env(tt.size, 0.002, 4) * 3
+    crackle = (rng.random(tt.size) > 0.997) * rng.normal(0, 1, tt.size)
+    crackle = lowpass(crackle, 0.6) * np.clip((tt - 0.25) * 4, 0, 1) * np.exp(-2.2 * tt) * 2
+    return boom + crackle
+
+
+def glow_bomb():
+    tt = t(0.9)
+    noise = rng.normal(0, 1, tt.size)
+    shatter = (noise - lowpass(noise, 0.5)) * env(tt.size, 0.001, 14) * 0.8
+    tinkle = sum(np.sin(2 * np.pi * f * tt) * np.exp(-d * tt) for f, d in ((2900, 9), (3700, 11), (4600, 13))) * 0.15
+    swell = np.sin(2 * np.pi * (300 + 500 * tt) * tt) * np.clip(tt / 0.15, 0, 1) * np.exp(-3 * tt) * 0.3
+    return shatter + tinkle + swell
+
+
 SOUNDS = {
+    "signal_burst": signal_burst,
+    "glow_bomb": glow_bomb,
     "module_install": module_install,
     "module_remove": module_remove,
     "ore_ping": ore_ping,

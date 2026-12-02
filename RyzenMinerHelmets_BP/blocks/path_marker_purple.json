@@ -1,0 +1,201 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:block": {
+    "description": {
+      "identifier": "ryzen:path_marker_purple",
+      "menu_category": {
+        "category": "items"
+      },
+      "traits": {
+        "minecraft:placement_position": {
+          "enabled_states": [
+            "minecraft:block_face"
+          ]
+        }
+      }
+    },
+    "components": {
+      "minecraft:geometry": {
+        "identifier": "geometry.ryzen_path_marker",
+        "bone_visibility": {
+          "floor": true,
+          "ceiling": false,
+          "south_wall": false,
+          "north_wall": false,
+          "west_wall": false,
+          "east_wall": false
+        }
+      },
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "ryzen_path_marker_purple",
+          "render_method": "alpha_test",
+          "ambient_occlusion": false,
+          "face_dimming": false
+        }
+      },
+      "minecraft:light_emission": 7,
+      "minecraft:light_dampening": 0,
+      "minecraft:collision_box": false,
+      "minecraft:selection_box": {
+        "origin": [
+          -4,
+          0,
+          -4
+        ],
+        "size": [
+          8,
+          1,
+          8
+        ]
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 0.1
+      },
+      "minecraft:destructible_by_explosion": true,
+      "minecraft:map_color": "#ffffff"
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('minecraft:block_face') == 'down'",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.ryzen_path_marker",
+            "bone_visibility": {
+              "floor": false,
+              "ceiling": true,
+              "south_wall": false,
+              "north_wall": false,
+              "west_wall": false,
+              "east_wall": false
+            }
+          },
+          "minecraft:selection_box": {
+            "origin": [
+              -4,
+              15,
+              -4
+            ],
+            "size": [
+              8,
+              1,
+              8
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:block_face') == 'north'",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.ryzen_path_marker",
+            "bone_visibility": {
+              "floor": false,
+              "ceiling": false,
+              "south_wall": true,
+              "north_wall": false,
+              "west_wall": false,
+              "east_wall": false
+            }
+          },
+          "minecraft:selection_box": {
+            "origin": [
+              -4,
+              4,
+              7
+            ],
+            "size": [
+              8,
+              8,
+              1
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:block_face') == 'south'",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.ryzen_path_marker",
+            "bone_visibility": {
+              "floor": false,
+              "ceiling": false,
+              "south_wall": false,
+              "north_wall": true,
+              "west_wall": false,
+              "east_wall": false
+            }
+          },
+          "minecraft:selection_box": {
+            "origin": [
+              -4,
+              4,
+              -8
+            ],
+            "size": [
+              8,
+              8,
+              1
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:block_face') == 'east'",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.ryzen_path_marker",
+            "bone_visibility": {
+              "floor": false,
+              "ceiling": false,
+              "south_wall": false,
+              "north_wall": false,
+              "west_wall": true,
+              "east_wall": false
+            }
+          },
+          "minecraft:selection_box": {
+            "origin": [
+              -8,
+              4,
+              -4
+            ],
+            "size": [
+              1,
+              8,
+              8
+            ]
+          }
+        }
+      },
+      {
+        "condition": "q.block_state('minecraft:block_face') == 'west'",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.ryzen_path_marker",
+            "bone_visibility": {
+              "floor": false,
+              "ceiling": false,
+              "south_wall": false,
+              "north_wall": false,
+              "west_wall": false,
+              "east_wall": true
+            }
+          },
+          "minecraft:selection_box": {
+            "origin": [
+              7,
+              4,
+              -4
+            ],
+            "size": [
+              1,
+              8,
+              8
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

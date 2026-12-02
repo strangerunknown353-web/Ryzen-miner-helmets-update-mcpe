@@ -30,6 +30,9 @@ export const HELMETS = {
   "ryzen:gold_miner_helmet": { light: 13, slots: 3, perk: "haste" },
   "ryzen:diamond_miner_helmet": { light: 14, slots: 3 },
   "ryzen:netherite_miner_helmet": { light: 15, slots: 4, perk: "no_darkness" },
+  // v3: helmets with a module built in (does not use a slot)
+  "ryzen:amethyst_miner_helmet": { light: 12, slots: 2, builtin: ["scanner"] },
+  "ryzen:glowstone_miner_helmet": { light: 15, slots: 2, builtin: ["wide"] },
 };
 
 /** Helmet upgrade modules (item id -> module) */
@@ -107,6 +110,15 @@ export const LIGHT_ITEMS = {
   "minecraft:ender_chest": { light: 7 },
   "minecraft:sculk_catalyst": { light: 6 },
   "ryzen:miner_flare": { light: 15 },
+  "ryzen:soul_flare": { light: 12 },
+  "ryzen:signal_flare": { light: 15 },
+  "ryzen:glow_bomb": { light: 10 },
+  "ryzen:path_marker_white": { light: 7 },
+  "ryzen:path_marker_red": { light: 7 },
+  "ryzen:path_marker_yellow": { light: 7 },
+  "ryzen:path_marker_lime": { light: 7 },
+  "ryzen:path_marker_blue": { light: 7 },
+  "ryzen:path_marker_purple": { light: 7 },
 };
 for (const [id, info] of Object.entries(HELMETS)) {
   LIGHT_ITEMS[id] = { light: info.light };
@@ -122,6 +134,8 @@ export const SOUND = {
   install: "ryzen.module_install",
   remove: "ryzen.module_remove",
   ping: "ryzen.ore_ping",
+  signal: "ryzen.signal_burst",
+  glowBomb: "ryzen.glow_bomb",
 };
 
 // 2 ticks (~10 checks/sec) is smooth without being expensive.

@@ -34,6 +34,16 @@ export function getModules(helmet) {
   return raw.split(",").filter((k) => MODULE_BY_KEY[k]);
 }
 
+/** Modules that come built into the helmet (they don't use a slot). */
+export function builtinOf(helmet) {
+  return HELMETS[helmet?.typeId]?.builtin ?? [];
+}
+
+/** Installed + built-in modules. */
+export function activeModules(helmet) {
+  return [...new Set([...builtinOf(helmet), ...getModules(helmet)])];
+}
+
 export function slotsOf(helmet) {
   return HELMETS[helmet?.typeId]?.slots ?? 0;
 }
@@ -51,6 +61,8 @@ export function writeModules(helmet, keys) {
         ...keys.map((k) => `${MODULE_BY_KEY[k].color}• ${MODULE_BY_KEY[k].name}`),
       ]
     : [`§8Module slots: ${slotsOf(helmet)}`];
+  const builtin = builtinOf(helmet);
+  if (builtin.length) lore.unshift(`§5Built-in: ${builtin.map((k) => MODULE_BY_KEY[k].name).join(", ")}`);
   helmet.setLore(lore);
 }
 
@@ -63,6 +75,8 @@ export function planInstall(helmet, moduleItemId) {
   if (!mod) return { ok: false, reason: "Not a helmet module." };
   if (!helmet) return { ok: false, reason: "Wear a miner helmet to install modules." };
   const keys = getModules(helmet);
+  if (builtinOf(helmet).includes(mod.key))
+    return { ok: false, reason: `This helmet already has ${mod.name} built in.` };
   if (keys.includes(mod.key)) return { ok: false, reason: `${mod.name} is already installed.` };
   const slots = slotsOf(helmet);
   if (keys.length >= slots) return { ok: false, reason: `No free module slots (${keys.length}/${slots}).` };
@@ -324,7 +338,7 @@ function updateRepair(player, helmet) {
  * @returns {boolean} whether Auto-Lamp says the lamp should be lit (true when no Auto-Lamp)
  */
 export function updateModules(player, helmet, tick, lampOn, level) {
-  const keys = getModules(helmet);
+  const keys = activeModules(helmet);
   if (!keys.length) return true;
   const settings = getSettings(player);
   const needDark = keys.includes("auto") || keys.includes("night");
