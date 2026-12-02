@@ -1,0 +1,35 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "pack.name",
+    "description": "pack.description",
+    "uuid": "bec0c4f0-739a-4d47-b38b-36cd6d48896b",
+    "version": [
+      2,
+      0,
+      1
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      0
+    ]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "111270bc-e37c-441e-8ac3-4a9c55d04fca",
+      "version": [
+        2,
+        0,
+        1
+      ]
+    }
+  ],
+  "metadata": {
+    "authors": [
+      "Ryzen"
+    ],
+    "product_type": "addon"
+  }
+}

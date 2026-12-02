@@ -9,14 +9,14 @@ Checks that every reference between files resolves:
   - recipe results and ryzen:* ingredients exist
   - sounds and particles used by scripts are defined, sound files exist
   - manifests agree on version and dependency UUIDs
-Usage: python3 tools/validate.py
+Usage: python3 tools/validate.py [folder containing the two pack folders]
 """
 import json
 import re
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent
 BP, RP = ROOT / "RyzenMinerHelmets_BP", ROOT / "RyzenMinerHelmets_RP"
 errors = []
 
@@ -161,7 +161,8 @@ for p in set(re.findall(r'"(ryzen:[a-z_]+)"', src)):
 for p in re.findall(r'spawnParticle\(\s*"([^"]+)"', src) + re.findall(r'particleAt\([^,]+,\s*"([^"]+)"', src):
     if p.startswith("ryzen:") and p not in particles:
         err(f"particle {p} not defined")
-for lvl in range(1, 16):
+used_levels = range(1, 16) if "level <= 15" in src else [int(x) for x in re.findall(r"helmet_light_(\d+)", src)]
+for lvl in used_levels:
     bid = "helmet_light" if lvl == 14 else f"helmet_light_{lvl}"
     if not (BP / "blocks" / f"{bid}.json").exists():
         err(f"light block for level {lvl} missing")

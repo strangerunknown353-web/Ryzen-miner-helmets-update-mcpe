@@ -1,0 +1,60 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "pack.name",
+    "description": "pack.description",
+    "uuid": "aa8e83c6-43fa-4bcd-9d52-2453a533e6d3",
+    "version": [
+      2,
+      0,
+      1
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      0
+    ]
+  },
+  "modules": [
+    {
+      "type": "data",
+      "uuid": "688ce50d-8c79-4020-92cc-5b0ee9aca147",
+      "version": [
+        2,
+        0,
+        1
+      ]
+    },
+    {
+      "type": "script",
+      "language": "javascript",
+      "uuid": "6978fab6-e603-4e47-a0e3-58ef3c251a01",
+      "version": [
+        2,
+        0,
+        1
+      ],
+      "entry": "scripts/main.js"
+    }
+  ],
+  "dependencies": [
+    {
+      "uuid": "bec0c4f0-739a-4d47-b38b-36cd6d48896b",
+      "version": [
+        2,
+        0,
+        1
+      ]
+    },
+    {
+      "module_name": "@minecraft/server",
+      "version": "2.0.0"
+    }
+  ],
+  "metadata": {
+    "authors": [
+      "Ryzen"
+    ],
+    "product_type": "addon"
+  }
+}

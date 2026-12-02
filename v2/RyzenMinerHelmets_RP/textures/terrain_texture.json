@@ -1,0 +1,14 @@
+{
+  "resource_pack_name": "ryzen_miner_helmets",
+  "texture_name": "atlas.terrain",
+  "padding": 8,
+  "num_mip_levels": 4,
+  "texture_data": {
+    "ryzen_invisible": {
+      "textures": "textures/blocks/ryzen_invisible"
+    },
+    "ryzen_miner_flare": {
+      "textures": "textures/blocks/miner_flare"
+    }
+  }
+}
