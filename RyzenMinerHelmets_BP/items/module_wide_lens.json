@@ -8,6 +8,9 @@
       }
     },
     "components": {
+      "minecraft:display_name": {
+        "value": "Wide Lens Module"
+      },
       "minecraft:icon": "ryzen:module_wide_lens",
       "minecraft:max_stack_size": 16,
       "minecraft:cooldown": {

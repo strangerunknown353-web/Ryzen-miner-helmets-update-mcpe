@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.0.1 (fix release)
+- **Item names fixed:** every item (29) and placeable block (flares, path markers) now has its name set directly,
+  so names never show as raw keys like `item.ryzen:miner_flare.name`.
+- **Can't place blocks / water near you:** the invisible light blocks (helmet lamp, Beam Lens, Wide Lens,
+  dropped-item lights, Glow Bomb, glowbugs) are now *replaceable* - placing a block or pouring water there just works.
+- **Lamp switching off by itself:** the double-tap now needs two quick taps of sneak; holding sneak
+  (crouch-walking along ledges) never toggles the lamp any more.
+- **Equip sound on join:** no more helmet clank every time you join/respawn while already wearing one.
+- **Ghost lights:** light positions are saved within a second (was 5 s), so closing the world right after
+  moving can't leave an untracked glowing spot; invisible light blocks can never drop an item.
+
 ## 3.0.0
 
 ### Light engine (Step 1)

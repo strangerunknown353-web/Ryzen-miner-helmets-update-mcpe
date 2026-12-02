@@ -32,7 +32,7 @@ const GUIDE = [
     "Miner Helmets",
     "Craft a helmet with 5 of a material around a torch (helmet shape). Wear it and the lamp lights your way.\n\n" +
       "Brightness: Leather 10, Copper/Chainmail 11, Iron & Amethyst 12, Gold 13, Diamond 14, Netherite & Glowstone 15.\n\n" +
-      "Double-tap SNEAK to switch the lamp on or off.\n\nPerks: Gold gives Haste I. Netherite blocks Darkness.",
+      "Quickly tap SNEAK twice to switch the lamp on or off (holding sneak won't).\n\nPerks: Gold gives Haste I. Netherite blocks Darkness.",
   ],
   [
     "Upgrade Modules",

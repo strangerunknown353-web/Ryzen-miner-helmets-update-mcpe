@@ -15,6 +15,7 @@
       }
     },
     "components": {
+      "minecraft:display_name": "Blue Path Marker",
       "minecraft:geometry": {
         "identifier": "geometry.ryzen_path_marker",
         "bone_visibility": {

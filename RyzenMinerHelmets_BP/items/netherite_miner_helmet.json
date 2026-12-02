@@ -9,6 +9,9 @@
       }
     },
     "components": {
+      "minecraft:display_name": {
+        "value": "Netherite Miner Helmet"
+      },
       "minecraft:icon": "ryzen:netherite_miner_helmet",
       "minecraft:max_stack_size": 1,
       "minecraft:enchantable": {

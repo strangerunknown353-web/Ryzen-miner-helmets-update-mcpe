@@ -11,7 +11,8 @@ import { updateModules, writeModules, activeModules } from "./modules.js";
  */
 
 const PROP_TIP_SHOWN = "ryzen:tip_shown";
-const DOUBLE_SNEAK_WINDOW_TICKS = 8;
+const SHORT_TAP_TICKS = 6; // a "tap" is a sneak press shorter than this (holding sneak never toggles)
+const DOUBLE_TAP_WINDOW_TICKS = 12; // second tap must end within this time of the first
 const LOW_DURABILITY = 0.1;
 
 /** playerId -> runtime state */
@@ -20,7 +21,7 @@ const state = new Map();
 function getState(player) {
   let s = state.get(player.id);
   if (!s) {
-    s = { wasSneaking: false, lastSneakTick: -100, helmetId: undefined, lowWarnTick: -1000 };
+    s = { wasSneaking: false, pressTick: -100, lastTapTick: -100, helmetId: "unset", lowWarnTick: -1000 };
     state.set(player.id, s);
   }
   return s;
@@ -49,21 +50,37 @@ export function toggleLamp(player, on) {
   player.onScreenDisplay.setActionBar(turnOn ? "§eMiner lamp: §aON" : "§eMiner lamp: §7OFF");
 }
 
-function handleSneakToggle(player, s, tick, helmet) {
-  const sneaking = player.isSneaking;
+/**
+ * Double-tap detection: returns true when the second of two quick sneak taps
+ * is released. Long presses (crouch-walking along a ledge) reset it, so the
+ * lamp no longer switches off by accident while mining.
+ */
+export function sneakDoubleTap(s, sneaking, tick) {
+  let fired = false;
   if (sneaking && !s.wasSneaking) {
-    if (helmet && tick - s.lastSneakTick <= DOUBLE_SNEAK_WINDOW_TICKS) {
-      toggleLamp(player);
-      s.lastSneakTick = -100; // a third tap starts a new double-tap
+    s.pressTick = tick;
+  } else if (!sneaking && s.wasSneaking) {
+    const held = tick - s.pressTick;
+    if (held > SHORT_TAP_TICKS) {
+      s.lastTapTick = -100;
+    } else if (tick - s.lastTapTick <= DOUBLE_TAP_WINDOW_TICKS) {
+      fired = true;
+      s.lastTapTick = -100; // a third tap starts a new double-tap
     } else {
-      s.lastSneakTick = tick;
+      s.lastTapTick = tick;
     }
   }
   s.wasSneaking = sneaking;
+  return fired;
+}
+
+function handleSneakToggle(player, s, tick, helmet) {
+  if (sneakDoubleTap(s, player.isSneaking, tick) && helmet) toggleLamp(player);
 }
 
 function handleEquip(player, s, helmet, settings) {
   const id = helmet?.typeId;
+  const justJoined = s.helmetId === "unset"; // already wearing it when joining/respawning: no clank
   if (id && id !== s.helmetId) {
     // first time this helmet is worn: show its free module slots in the tooltip
     if (helmet.getDynamicProperty("ryzen:modules") === undefined) {
@@ -74,10 +91,10 @@ function handleEquip(player, s, helmet, settings) {
         // ignore
       }
     }
-    if (settings.sounds) playAt(player.dimension, SOUND.equip, player.getHeadLocation());
+    if (settings.sounds && !justJoined) playAt(player.dimension, SOUND.equip, player.getHeadLocation());
     if (player.getDynamicProperty(PROP_TIP_SHOWN) !== true) {
       player.setDynamicProperty(PROP_TIP_SHOWN, true);
-      player.sendMessage("§6[Miner Helmets]§r Double-tap §esneak§r to switch your lamp on or off.");
+      player.sendMessage("§6[Miner Helmets]§r Quickly tap §esneak§r twice to switch your lamp on or off.");
     }
   }
   s.helmetId = id;

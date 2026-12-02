@@ -9,6 +9,9 @@
       }
     },
     "components": {
+      "minecraft:display_name": {
+        "value": "Chainmail Miner Helmet"
+      },
       "minecraft:icon": "ryzen:chainmail_miner_helmet",
       "minecraft:max_stack_size": 1,
       "minecraft:enchantable": {

@@ -9,6 +9,9 @@
       }
     },
     "components": {
+      "minecraft:display_name": {
+        "value": "Glowstone Miner Helmet"
+      },
       "minecraft:icon": "ryzen:glowstone_miner_helmet",
       "minecraft:max_stack_size": 1,
       "minecraft:enchantable": {

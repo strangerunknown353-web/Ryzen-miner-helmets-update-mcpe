@@ -13,5 +13,5 @@ Each step is built, tested (validator + script tests) and pushed before asking t
 
 ## Notes
 - The newer Script API (2.3 for light levels, 2.8 for waypoints) needs a newer Minecraft than v3 did.
-  Step 1 will pick the newest version your Minecraft supports - tell me your Minecraft version (Settings → bottom of the screen).
+  Your Minecraft is **1.26.30**, which is new enough for the newer Script API features planned here (slash commands, light levels, waypoints).
 - Anything Bedrock add-ons can't do (coloured light, custom inventory screens, new dimensions) stays out of scope.

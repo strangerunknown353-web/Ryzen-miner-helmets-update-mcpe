@@ -8,6 +8,9 @@
       }
     },
     "components": {
+      "minecraft:display_name": {
+        "value": "Miner's Flare"
+      },
       "minecraft:icon": "ryzen:miner_flare",
       "minecraft:max_stack_size": 16,
       "minecraft:block_placer": {

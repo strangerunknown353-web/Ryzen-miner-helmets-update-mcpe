@@ -9,6 +9,9 @@
       }
     },
     "components": {
+      "minecraft:display_name": {
+        "value": "Copper Miner Helmet"
+      },
       "minecraft:icon": "ryzen:copper_miner_helmet",
       "minecraft:max_stack_size": 1,
       "minecraft:enchantable": {

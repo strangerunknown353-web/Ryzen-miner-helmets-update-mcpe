@@ -8,6 +8,7 @@
       }
     },
     "components": {
+      "minecraft:display_name": "Soul Flare",
       "minecraft:geometry": "geometry.ryzen_flare",
       "minecraft:material_instances": {
         "*": {

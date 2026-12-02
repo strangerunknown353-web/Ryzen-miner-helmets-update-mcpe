@@ -9,6 +9,9 @@
       }
     },
     "components": {
+      "minecraft:display_name": {
+        "value": "Iron Miner Helmet"
+      },
       "minecraft:icon": "ryzen:iron_miner_helmet",
       "minecraft:max_stack_size": 1,
       "minecraft:enchantable": {

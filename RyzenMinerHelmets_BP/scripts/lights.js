@@ -214,7 +214,8 @@ export function flush() {
     }
   }
 
-  if (now % 100 < 2) save();
+  // save changes within a second, so closing the world can't leave lights untracked
+  if (now % 20 < 2) save();
 }
 
 /** Debug / handbook info */
