@@ -3,6 +3,7 @@ import { HELMETS, MINER_HELMET_TAG, SOUND } from "./config.js";
 import { request } from "./lights.js";
 import { getSettings, setSetting } from "./settings.js";
 import { playAt, particleAt, playerLightSpots } from "./fx.js";
+import { updateModules, writeModules } from "./modules.js";
 
 /**
  * Miner helmet lamp: brightness per material, double-tap-sneak toggle, equip
@@ -64,6 +65,15 @@ function handleSneakToggle(player, s, tick, helmet) {
 function handleEquip(player, s, helmet, settings) {
   const id = helmet?.typeId;
   if (id && id !== s.helmetId) {
+    // first time this helmet is worn: show its free module slots in the tooltip
+    if (helmet.getDynamicProperty("ryzen:modules") === undefined) {
+      try {
+        writeModules(helmet, []);
+        player.getComponent("equippable")?.setEquipment(EquipmentSlot.Head, helmet);
+      } catch {
+        // ignore
+      }
+    }
     if (settings.sounds) playAt(player.dimension, SOUND.equip, player.getHeadLocation());
     if (player.getDynamicProperty(PROP_TIP_SHOWN) !== true) {
       player.setDynamicProperty(PROP_TIP_SHOWN, true);
@@ -80,9 +90,12 @@ export function updateHelmet(player, tick) {
   const helmet = getHelmet(player);
   handleEquip(player, s, helmet, settings);
   handleSneakToggle(player, s, tick, helmet);
-  if (!helmet || !settings.lamp) return;
+  if (!helmet) return;
 
   let level = (HELMETS[helmet.typeId] ?? { light: 14 }).light;
+  // upgrade modules run even with the lamp off (scanner, night optics, repair)
+  const autoLampLit = updateModules(player, helmet, tick, settings.lamp, level);
+  if (!settings.lamp || !autoLampLit) return;
 
   if (durabilityLeft(helmet) <= LOW_DURABILITY) {
     if (tick - s.lowWarnTick >= 200) {

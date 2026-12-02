@@ -4,6 +4,7 @@ import { flush, releasePrefix } from "./lights.js";
 import { updateHelmet, applyPerks, forgetHelmetState } from "./helmets.js";
 import { updateHandheld, updateDroppedItems } from "./handheld.js";
 import { initFlares } from "./flares.js";
+import { initModules, forgetModuleState } from "./modules.js";
 import { forgetPlayer } from "./settings.js";
 
 /**
@@ -15,6 +16,7 @@ import { forgetPlayer } from "./settings.js";
  *  helmets.js   helmet lamp, toggle, low-durability flicker, perks
  *  handheld.js  light from held items and glowing dropped items
  *  flares.js    Miner's Flare
+ *  modules.js   helmet upgrade modules (beam, ore scanner, night optics, wide lens, self-repair, auto-lamp)
  */
 
 system.runInterval(() => {
@@ -59,7 +61,9 @@ world.beforeEvents.playerLeave.subscribe((event) => {
     releasePrefix(`p:${id}:`);
     forgetHelmetState(id);
     forgetPlayer(id);
+    forgetModuleState(id);
   });
 });
 
 initFlares();
+initModules();

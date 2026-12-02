@@ -21,16 +21,51 @@ export function vanillaLightId(level) {
   return `minecraft:light_block_${level}`;
 }
 
-/** light level + optional perk for every miner helmet */
+/** light level, upgrade-module slots and optional perk for every miner helmet */
 export const HELMETS = {
-  "ryzen:leather_miner_helmet": { light: 10 },
-  "ryzen:copper_miner_helmet": { light: 11 },
-  "ryzen:chainmail_miner_helmet": { light: 11 },
-  "ryzen:iron_miner_helmet": { light: 12 },
-  "ryzen:gold_miner_helmet": { light: 13, perk: "haste" },
-  "ryzen:diamond_miner_helmet": { light: 14 },
-  "ryzen:netherite_miner_helmet": { light: 15, perk: "no_darkness" },
+  "ryzen:leather_miner_helmet": { light: 10, slots: 1 },
+  "ryzen:copper_miner_helmet": { light: 11, slots: 2 },
+  "ryzen:chainmail_miner_helmet": { light: 11, slots: 2 },
+  "ryzen:iron_miner_helmet": { light: 12, slots: 2 },
+  "ryzen:gold_miner_helmet": { light: 13, slots: 3, perk: "haste" },
+  "ryzen:diamond_miner_helmet": { light: 14, slots: 3 },
+  "ryzen:netherite_miner_helmet": { light: 15, slots: 4, perk: "no_darkness" },
 };
+
+/** Helmet upgrade modules (item id -> module) */
+export const MODULES = {
+  "ryzen:module_beam_lens": { key: "beam", name: "Beam Lens", color: "\u00a7e" },
+  "ryzen:module_ore_scanner": { key: "scanner", name: "Ore Scanner", color: "\u00a7b" },
+  "ryzen:module_night_optics": { key: "night", name: "Night Optics", color: "\u00a7a" },
+  "ryzen:module_wide_lens": { key: "wide", name: "Wide Lens", color: "\u00a76" },
+  "ryzen:module_self_repair": { key: "repair", name: "Self-Repair Cell", color: "\u00a7c" },
+  "ryzen:module_auto_lamp": { key: "auto", name: "Auto-Lamp", color: "\u00a7d" },
+};
+export const MODULE_BY_KEY = Object.fromEntries(Object.entries(MODULES).map(([id, m]) => [m.key, { ...m, id }]));
+export const WRENCH_ID = "ryzen:module_wrench";
+
+/** Ores the scanner looks for: tier (higher = more valuable), name, pointer colour 0-1 */
+const ORE_TYPES = [
+  ["ancient_debris", 9, "Ancient Debris", [0.65, 0.4, 0.35]],
+  ["diamond_ore", 8, "Diamond", [0.4, 1, 0.95]],
+  ["emerald_ore", 7, "Emerald", [0.2, 1, 0.4]],
+  ["gold_ore", 6, "Gold", [1, 0.85, 0.2]],
+  ["nether_gold_ore", 5, "Nether Gold", [1, 0.8, 0.3]],
+  ["lapis_ore", 5, "Lapis", [0.25, 0.4, 1]],
+  ["redstone_ore", 4, "Redstone", [1, 0.15, 0.1]],
+  ["lit_redstone_ore", 4, "Redstone", [1, 0.15, 0.1]],
+  ["iron_ore", 3, "Iron", [0.9, 0.75, 0.65]],
+  ["copper_ore", 2, "Copper", [0.95, 0.5, 0.3]],
+  ["quartz_ore", 2, "Nether Quartz", [0.95, 0.95, 0.9]],
+  ["coal_ore", 1, "Coal", [0.25, 0.25, 0.25]],
+];
+export const ORES = {};
+for (const [name, tier, label, color] of ORE_TYPES) {
+  const info = { tier, label, color };
+  ORES[`minecraft:${name}`] = info;
+  ORES[`minecraft:deepslate_${name}`] = info;
+}
+ORES["minecraft:lit_deepslate_redstone_ore"] = ORES["minecraft:redstone_ore"];
 
 /**
  * Items that light up the area when held in either hand or lying on the ground.
@@ -84,6 +119,9 @@ export const SOUND = {
   flicker: "ryzen.lamp_flicker",
   ignite: "ryzen.flare_ignite",
   burnout: "ryzen.flare_burnout",
+  install: "ryzen.module_install",
+  remove: "ryzen.module_remove",
+  ping: "ryzen.ore_ping",
 };
 
 // 2 ticks (~10 checks/sec) is smooth without being expensive.

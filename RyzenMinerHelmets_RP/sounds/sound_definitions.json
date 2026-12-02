@@ -72,6 +72,42 @@
           "load_on_low_memory": true
         }
       ]
+    },
+    "ryzen.module_install": {
+      "category": "player",
+      "min_distance": 1.0,
+      "max_distance": 12.0,
+      "sounds": [
+        {
+          "name": "sounds/ryzen/module_install",
+          "volume": 0.9,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "ryzen.module_remove": {
+      "category": "player",
+      "min_distance": 1.0,
+      "max_distance": 12.0,
+      "sounds": [
+        {
+          "name": "sounds/ryzen/module_remove",
+          "volume": 0.9,
+          "load_on_low_memory": true
+        }
+      ]
+    },
+    "ryzen.ore_ping": {
+      "category": "player",
+      "min_distance": 1.0,
+      "max_distance": 12.0,
+      "sounds": [
+        {
+          "name": "sounds/ryzen/ore_ping",
+          "volume": 0.9,
+          "load_on_low_memory": true
+        }
+      ]
     }
   }
 }

@@ -324,8 +324,92 @@ def make_flare_icon():
     return im
 
 
+# ---------------------------------------------------------------- v3 modules
+MODULE_BODY = [
+    "................",
+    "................",
+    "..oooooooooooo..",
+    "..oMMMMMMMMMMo..",
+    "..oMmmmmmmmmmo..",
+    "..oMm......mmo..",
+    "..oMm......mmo..",
+    "..oMm......mmo..",
+    "..oMm......mmo..",
+    "..oMm......mmo..",
+    "..oMm......mmo..",
+    "..oMmmmmmmmmmo..",
+    "..oooooooooooo..",
+    "...c.c.c.c.c.c..",
+    "...c.c.c.c.c.c..",
+    "................",
+]
+MODULE_SYMBOLS = {
+    "beam_lens": ["Y.....", "YYy...", "YYYYy.", "YYYYy.", "YYy...", "Y....."],
+    "ore_scanner": ["..cc..", ".cCCc.", "cCWWCc", "cCWWCc", ".cCCc.", "..cc.."],
+    "night_optics": ["......", ".gggg.", "gGkkGg", "gGkkGg", ".gggg.", "......"],
+    "wide_lens": [".O..O.", "..OO..", "OOWWOO", "OOWWOO", "..OO..", ".O..O."],
+    "self_repair": ["..rr..", "..RR..", "rRWWRr", "rRWWRr", "..RR..", "..rr.."],
+    "auto_lamp": ["YY.pp.", "YYY.pP", "YYY..P", "YYY..P", "YYY.pP", "YY.pp."],
+}
+SYMBOL_PAL = {
+    "Y": "#ffe36b", "y": "#f5a623", "c": "#2aa699", "C": "#76e6d9", "W": "#ffffff", "g": "#2f8f3a",
+    "G": "#7be36b", "k": "#0b0f14", "O": "#f5a623", "r": "#8e1a1c", "R": "#e8473a", "p": "#5a4fcf", "P": "#b3a8ff",
+}
+
+
+def make_module_icon(key):
+    im = Image.new("RGBA", (16, 16), T)
+    px = im.load()
+    pal = {"o": hx("#26262c"), "M": hx("#c9ccd3"), "m": hx("#8b8f99"), ".": hx("#1d2430"), "c": hx("#e0a050")}
+    for y, row in enumerate(MODULE_BODY):
+        for x, ch in enumerate(row):
+            if ch == "." and not (5 <= y <= 10 and 5 <= x <= 10):
+                continue
+            px[x, y] = pal[ch]
+    for y, row in enumerate(MODULE_SYMBOLS[key]):
+        for x, ch in enumerate(row):
+            if ch != ".":
+                px[5 + x, 5 + y] = hx(SYMBOL_PAL[ch])
+    px[4, 4] = hx("#f4f6fa")  # glint
+    return im
+
+
+WRENCH = [
+    "................",
+    "..........II....",
+    ".........IiI.I..",
+    ".........Ii..II.",
+    "..........IiIiI.",
+    ".........IIiiI..",
+    "........IiII....",
+    ".......IiI......",
+    "......IiI.......",
+    ".....IiI........",
+    "....CcC.........",
+    "...CcC..........",
+    "..CcC...........",
+    "..CC............",
+    "................",
+    "................",
+]
+
+
+def make_wrench_icon():
+    im = Image.new("RGBA", (16, 16), T)
+    px = im.load()
+    pal = {"I": hx("#6e7178"), "i": hx("#e3e6ea"), "C": hx("#8c4024"), "c": hx("#e8966a")}
+    for y, row in enumerate(WRENCH):
+        for x, ch in enumerate(row):
+            if ch != ".":
+                px[x, y] = pal[ch]
+    return im
+
+
 def main(rp):
     rp = Path(rp)
+    for key in MODULE_SYMBOLS:
+        make_module_icon(key).save(rp / "textures/items" / f"module_{key}.png")
+    make_wrench_icon().save(rp / "textures/items/module_wrench.png")
     (rp / "textures/blocks").mkdir(parents=True, exist_ok=True)
     make_flare_block().save(rp / "textures/blocks/miner_flare.png")
     make_flare_icon().save(rp / "textures/items/miner_flare.png")

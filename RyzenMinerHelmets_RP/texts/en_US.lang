@@ -19,3 +19,12 @@ item.ryzen:netherite_miner_helmet.name=Netherite Miner Helmet
 
 item.ryzen:miner_flare.name=Miner's Flare
 tile.ryzen:miner_flare.name=Miner's Flare
+
+## Helmet upgrade modules (v3)
+item.ryzen:module_beam_lens.name=Beam Lens Module
+item.ryzen:module_ore_scanner.name=Ore Scanner Module
+item.ryzen:module_night_optics.name=Night Optics Module
+item.ryzen:module_wide_lens.name=Wide Lens Module
+item.ryzen:module_self_repair.name=Self-Repair Cell Module
+item.ryzen:module_auto_lamp.name=Auto-Lamp Module
+item.ryzen:module_wrench.name=Module Wrench

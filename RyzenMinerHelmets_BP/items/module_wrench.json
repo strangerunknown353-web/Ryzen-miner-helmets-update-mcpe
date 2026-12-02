@@ -1,0 +1,23 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:item": {
+    "description": {
+      "identifier": "ryzen:module_wrench",
+      "menu_category": {
+        "category": "equipment"
+      }
+    },
+    "components": {
+      "minecraft:icon": "ryzen:module_wrench",
+      "minecraft:max_stack_size": 1,
+      "minecraft:hand_equipped": true,
+      "minecraft:durability": {
+        "max_durability": 64
+      },
+      "minecraft:cooldown": {
+        "category": "ryzen_wrench",
+        "duration": 0.5
+      }
+    }
+  }
+}

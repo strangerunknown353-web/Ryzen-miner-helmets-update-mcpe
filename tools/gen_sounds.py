@@ -94,7 +94,34 @@ def flicker():
     return mix((lowpass(buzz * gate, 0.3) * env(tt.size, 0.005, 6), 0), (click(0.02, 1800) * 0.4, 0))
 
 
+def chime(freqs, step=0.07, decay=7.0):
+    parts = []
+    for i, f in enumerate(freqs):
+        tt = t(0.5)
+        tone = (np.sin(2 * np.pi * f * tt) + 0.3 * np.sin(2 * np.pi * 2 * f * tt)) * env(tt.size, 0.003, decay)
+        parts.append((tone * 0.4, i * step))
+    return mix(*parts)
+
+
+def module_install():
+    return mix((click(0.03, 2400), 0), (chime([660, 880, 1320]), 0.04))
+
+
+def module_remove():
+    return mix((chime([1320, 880, 660], 0.06, 9), 0), (click(0.03, 1900), 0.2))
+
+
+def ore_ping():
+    tt = t(1.1)
+    ping = np.sin(2 * np.pi * 1180 * tt) * np.exp(-5 * tt) + 0.35 * np.sin(2 * np.pi * 2360 * tt) * np.exp(-9 * tt)
+    echo = np.concatenate([np.zeros(int(SR * 0.18)), ping[: -int(SR * 0.18)]]) * 0.3
+    return (ping + echo) * np.clip(tt / 0.004, 0, 1) * 0.5
+
+
 SOUNDS = {
+    "module_install": module_install,
+    "module_remove": module_remove,
+    "ore_ping": ore_ping,
     "lamp_on": lambda: lamp(True),
     "lamp_off": lambda: lamp(False),
     "helmet_equip": equip,

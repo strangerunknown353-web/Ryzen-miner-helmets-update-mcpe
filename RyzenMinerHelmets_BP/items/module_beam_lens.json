@@ -1,0 +1,24 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:item": {
+    "description": {
+      "identifier": "ryzen:module_beam_lens",
+      "menu_category": {
+        "category": "equipment"
+      }
+    },
+    "components": {
+      "minecraft:icon": "ryzen:module_beam_lens",
+      "minecraft:max_stack_size": 16,
+      "minecraft:cooldown": {
+        "category": "ryzen_module",
+        "duration": 0.5
+      },
+      "minecraft:tags": {
+        "tags": [
+          "ryzen:helmet_module"
+        ]
+      }
+    }
+  }
+}

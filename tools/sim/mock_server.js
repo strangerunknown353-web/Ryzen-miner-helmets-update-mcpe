@@ -24,3 +24,12 @@ export const world = {
   getPlayers: () => [],
 };
 export const system = { currentTick: 0, run: (f) => f(), runInterval: () => 0 };
+export class ItemStack {
+  constructor(typeId, amount = 1) { this.typeId = typeId; this.amount = amount; this._props = new Map(); this._lore = []; }
+  getDynamicProperty(n) { return this._props.get(n); }
+  setDynamicProperty(n, v) { this._props.set(n, v); }
+  setLore(l) { this._lore = l ?? []; }
+  getLore() { return this._lore; }
+  getComponent() { return undefined; }
+}
+export class MolangVariableMap { setColorRGB() {} }

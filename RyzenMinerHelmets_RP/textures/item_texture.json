@@ -25,6 +25,27 @@
     },
     "ryzen:miner_flare": {
       "textures": "textures/items/miner_flare"
+    },
+    "ryzen:module_beam_lens": {
+      "textures": "textures/items/module_beam_lens"
+    },
+    "ryzen:module_ore_scanner": {
+      "textures": "textures/items/module_ore_scanner"
+    },
+    "ryzen:module_night_optics": {
+      "textures": "textures/items/module_night_optics"
+    },
+    "ryzen:module_wide_lens": {
+      "textures": "textures/items/module_wide_lens"
+    },
+    "ryzen:module_self_repair": {
+      "textures": "textures/items/module_self_repair"
+    },
+    "ryzen:module_auto_lamp": {
+      "textures": "textures/items/module_auto_lamp"
+    },
+    "ryzen:module_wrench": {
+      "textures": "textures/items/module_wrench"
     }
   }
 }
