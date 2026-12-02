@@ -1,0 +1,24 @@
+{
+  "resource_pack_name": "ryzen_miner_helmets",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "ryzen:leather_miner_helmet": {
+      "textures": "textures/items/leather_miner_helmet"
+    },
+    "ryzen:chainmail_miner_helmet": {
+      "textures": "textures/items/chainmail_miner_helmet"
+    },
+    "ryzen:iron_miner_helmet": {
+      "textures": "textures/items/iron_miner_helmet"
+    },
+    "ryzen:gold_miner_helmet": {
+      "textures": "textures/items/gold_miner_helmet"
+    },
+    "ryzen:diamond_miner_helmet": {
+      "textures": "textures/items/diamond_miner_helmet"
+    },
+    "ryzen:netherite_miner_helmet": {
+      "textures": "textures/items/netherite_miner_helmet"
+    }
+  }
+}

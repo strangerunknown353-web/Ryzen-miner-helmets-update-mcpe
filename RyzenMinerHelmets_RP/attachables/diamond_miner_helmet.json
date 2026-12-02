@@ -1,0 +1,25 @@
+{
+  "format_version": "1.8.0",
+  "minecraft:attachable": {
+    "description": {
+      "identifier": "ryzen:diamond_miner_helmet",
+      "materials": {
+        "default": "armor",
+        "enchanted": "armor_enchanted"
+      },
+      "textures": {
+        "default": "textures/models/armor/diamond_miner_helmet",
+        "enchanted": "textures/misc/enchanted_actor_glint"
+      },
+      "geometry": {
+        "default": "geometry.ryzen_miner_helmet"
+      },
+      "scripts": {
+        "parent_setup": "v.helmet_layer_visible = false;"
+      },
+      "render_controllers": [
+        "controller.render.armor.v2"
+      ]
+    }
+  }
+}

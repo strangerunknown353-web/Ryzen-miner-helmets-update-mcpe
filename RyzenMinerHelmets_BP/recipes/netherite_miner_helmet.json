@@ -1,0 +1,21 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:recipe_smithing_transform": {
+    "description": {
+      "identifier": "ryzen:netherite_miner_helmet_upgrade"
+    },
+    "tags": ["smithing_table"],
+    "template": {
+      "item": "minecraft:netherite_upgrade_smithing_template"
+    },
+    "base": {
+      "item": "ryzen:diamond_miner_helmet"
+    },
+    "addition": {
+      "item": "minecraft:netherite_ingot"
+    },
+    "result": {
+      "item": "ryzen:netherite_miner_helmet"
+    }
+  }
+}

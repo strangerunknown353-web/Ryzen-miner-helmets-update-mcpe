@@ -1,0 +1,16 @@
+pack.name=RyzenMinerHelmets
+pack.description=Miner Helmets with dynamic lighting - all six vanilla materials, torch-powered.
+
+item.ryzen:leather_miner_helmet=Leather Miner Helmet
+item.ryzen:chainmail_miner_helmet=Chainmail Miner Helmet
+item.ryzen:iron_miner_helmet=Iron Miner Helmet
+item.ryzen:gold_miner_helmet=Gold Miner Helmet
+item.ryzen:diamond_miner_helmet=Diamond Miner Helmet
+item.ryzen:netherite_miner_helmet=Netherite Miner Helmet
+
+item.ryzen:leather_miner_helmet.name=Leather Miner Helmet
+item.ryzen:chainmail_miner_helmet.name=Chainmail Miner Helmet
+item.ryzen:iron_miner_helmet.name=Iron Miner Helmet
+item.ryzen:gold_miner_helmet.name=Gold Miner Helmet
+item.ryzen:diamond_miner_helmet.name=Diamond Miner Helmet
+item.ryzen:netherite_miner_helmet.name=Netherite Miner Helmet

@@ -1,0 +1,20 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "ryzen:iron_miner_helmet"
+    },
+    "tags": ["crafting_table"],
+    "pattern": [
+      "XXX",
+      "XTX"
+    ],
+    "key": {
+      "X": { "item": "minecraft:iron_ingot" },
+      "T": { "item": "minecraft:torch" }
+    },
+    "result": {
+      "item": "ryzen:iron_miner_helmet"
+    }
+  }
+}
