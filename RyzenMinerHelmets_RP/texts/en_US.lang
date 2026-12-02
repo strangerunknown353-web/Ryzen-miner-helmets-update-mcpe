@@ -56,3 +56,10 @@ item.ryzen:signal_flare.name=Signal Flare
 tile.ryzen:signal_flare.name=Signal Flare
 item.ryzen:glow_bomb.name=Glow Bomb
 entity.ryzen:glow_bomb.name=Glow Bomb
+
+## Living world & handbook (v3)
+entity.ryzen:cave_glowbug.name=Cave Glowbug
+item.spawn_egg.entity.ryzen:cave_glowbug.name=Cave Glowbug Spawn Egg
+item.ryzen:glow_essence.name=Glow Essence
+item.ryzen:module_lumen_booster.name=Lumen Booster Module
+item.ryzen:miner_handbook.name=Miner's Handbook

@@ -3,7 +3,7 @@ import { HELMETS, MINER_HELMET_TAG, SOUND } from "./config.js";
 import { request } from "./lights.js";
 import { getSettings, setSetting } from "./settings.js";
 import { playAt, particleAt, playerLightSpots } from "./fx.js";
-import { updateModules, writeModules } from "./modules.js";
+import { updateModules, writeModules, activeModules } from "./modules.js";
 
 /**
  * Miner helmet lamp: brightness per material, double-tap-sneak toggle, equip
@@ -93,6 +93,7 @@ export function updateHelmet(player, tick) {
   if (!helmet) return;
 
   let level = (HELMETS[helmet.typeId] ?? { light: 14 }).light;
+  if (activeModules(helmet).includes("boost")) level = Math.min(15, level + 2);
   // upgrade modules run even with the lamp off (scanner, night optics, repair)
   const autoLampLit = updateModules(player, helmet, tick, settings.lamp, level);
   if (!settings.lamp || !autoLampLit) return;

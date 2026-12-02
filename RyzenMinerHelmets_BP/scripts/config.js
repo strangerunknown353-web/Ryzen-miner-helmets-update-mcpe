@@ -43,6 +43,7 @@ export const MODULES = {
   "ryzen:module_wide_lens": { key: "wide", name: "Wide Lens", color: "\u00a76" },
   "ryzen:module_self_repair": { key: "repair", name: "Self-Repair Cell", color: "\u00a7c" },
   "ryzen:module_auto_lamp": { key: "auto", name: "Auto-Lamp", color: "\u00a7d" },
+  "ryzen:module_lumen_booster": { key: "boost", name: "Lumen Booster", color: "§e" },
 };
 export const MODULE_BY_KEY = Object.fromEntries(Object.entries(MODULES).map(([id, m]) => [m.key, { ...m, id }]));
 export const WRENCH_ID = "ryzen:module_wrench";
@@ -113,6 +114,7 @@ export const LIGHT_ITEMS = {
   "ryzen:soul_flare": { light: 12 },
   "ryzen:signal_flare": { light: 15 },
   "ryzen:glow_bomb": { light: 10 },
+  "ryzen:glow_essence": { light: 8 },
   "ryzen:path_marker_white": { light: 7 },
   "ryzen:path_marker_red": { light: 7 },
   "ryzen:path_marker_yellow": { light: 7 },

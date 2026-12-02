@@ -3,6 +3,7 @@ import { HELMETS, MODULES, MODULE_BY_KEY, WRENCH_ID, ORES, SOUND } from "./confi
 import { request } from "./lights.js";
 import { getSettings } from "./settings.js";
 import { playAt } from "./fx.js";
+import { addStat } from "./stats.js";
 
 /**
  * Helmet upgrade modules.
@@ -18,6 +19,7 @@ import { playAt } from "./fx.js";
  *   wide     Wide Lens         4 extra lights around you
  *   repair   Self-Repair Cell  repairs 1 durability every 20 s
  *   auto     Auto-Lamp         lamp turns itself on in the dark, off in daylight
+ *   boost    Lumen Booster     +2 lamp brightness (max 15)
  */
 
 const PROP = "ryzen:modules";
@@ -117,6 +119,7 @@ function install(player, item) {
     }
   }
   const mod = MODULES[item.typeId];
+  addStat(player, "modules");
   if (getSettings(player).sounds) playAt(player.dimension, SOUND.install, player.getHeadLocation());
   player.onScreenDisplay.setActionBar(`${mod.color}${mod.name} §rinstalled §7(${plan.keys.length}/${slotsOf(helmet)})`);
 }

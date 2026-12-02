@@ -6,6 +6,9 @@ import { updateHandheld, updateDroppedItems } from "./handheld.js";
 import { initFlares } from "./flares.js";
 import { initModules, forgetModuleState } from "./modules.js";
 import { initThrowables } from "./throwables.js";
+import { updateGlowbugs } from "./creatures.js";
+import { initStats, forgetStats } from "./stats.js";
+import { initHandbook } from "./handbook.js";
 import { forgetPlayer } from "./settings.js";
 
 /**
@@ -18,6 +21,9 @@ import { forgetPlayer } from "./settings.js";
  *  handheld.js  light from held items and glowing dropped items
  *  flares.js    Miner's / Soul / Signal Flares
  *  throwables.js Glow Bomb
+ *  creatures.js Cave Glowbug light
+ *  stats.js     mining statistics
+ *  handbook.js  Miner's Handbook menu + /scriptevent shortcuts
  *  modules.js   helmet upgrade modules (beam, ore scanner, night optics, wide lens, self-repair, auto-lamp)
  */
 
@@ -34,6 +40,7 @@ system.runInterval(() => {
   if (tick % 10 < UPDATE_INTERVAL_TICKS) {
     try {
       updateDroppedItems();
+      updateGlowbugs();
     } catch {
       // ignore
     }
@@ -64,9 +71,12 @@ world.beforeEvents.playerLeave.subscribe((event) => {
     forgetHelmetState(id);
     forgetPlayer(id);
     forgetModuleState(id);
+    forgetStats(id);
   });
 });
 
 initFlares();
 initModules();
 initThrowables();
+initStats();
+initHandbook();

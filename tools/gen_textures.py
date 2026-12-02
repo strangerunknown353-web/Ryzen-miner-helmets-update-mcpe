@@ -374,6 +374,7 @@ MODULE_SYMBOLS = {
     "wide_lens": [".O..O.", "..OO..", "OOWWOO", "OOWWOO", "..OO..", ".O..O."],
     "self_repair": ["..rr..", "..RR..", "rRWWRr", "rRWWRr", "..RR..", "..rr.."],
     "auto_lamp": ["YY.pp.", "YYY.pP", "YYY..P", "YYY..P", "YYY.pP", "YY.pp."],
+    "lumen_booster": ["..W...", ".YWY..", "YYWYY.", "..Y...", "..Y...", "..y..."],
 }
 SYMBOL_PAL = {
     "Y": "#ffe36b", "y": "#f5a623", "c": "#2aa699", "C": "#76e6d9", "W": "#ffffff", "g": "#2f8f3a",
@@ -492,8 +493,92 @@ def make_glow_bomb_icon():
     return im
 
 
+# ---------------------------------------------------------------- v3 step 4
+def make_glowbug_texture():
+    """32x32 for geometry.ryzen_cave_glowbug. Alpha 0 = emissive (entity_emissive_alpha)."""
+    im = Image.new("RGBA", (32, 32), T)
+    px = im.load()
+    shell = [hx("#1f1d15"), hx("#2b2a1e"), hx("#3d3a28"), hx("#55513a")]
+    rng = random.Random("glowbug")
+    for x in range(12):  # thorax 3x2x3 @ (0,0)
+        for y in range(5):
+            px[x, y] = shell[rng.choice((1, 2, 2, 3))]
+    for x in range(6):  # head 2x2x1 @ (0,6)
+        for y in range(6, 9):
+            px[x, y] = shell[0]
+    px[1, 7], px[2, 7] = hx("#d8ff6b"), hx("#d8ff6b")  # eyes
+    glow = [(216, 255, 107), (190, 245, 90), (240, 255, 170)]
+    for x in range(14):  # abdomen 3x3x4 @ (0,10) - glowing, darker rings
+        for y in range(10, 17):
+            ring = (x + y) % 4 == 0 and y >= 14
+            c = shell[2] if ring else glow[rng.randrange(3)] + (0,)
+            px[x, y] = c
+    for v in (0, 4):  # wings 4x0x3 @ (16,0) and (16,4)
+        for x in range(19, 23):
+            for y in range(v, v + 3):
+                px[x, y] = hx("#cfe8ff") if (x + y) % 3 else hx("#9fbfd8")
+    for x in range(16, 22):  # antennae 3x2x0 @ (16,8)
+        for y in range(8, 10):
+            px[x, y] = shell[0]
+    return im
+
+
+ESSENCE = [
+    "................",
+    "................",
+    ".......g........",
+    "......gYg.......",
+    ".....gYWYg......",
+    "....gYWWYYg.....",
+    "...gYWWYYYYg....",
+    "...gYYYYYYOg....",
+    "...gYYYYYOOg....",
+    "....gYYYOOg.....",
+    ".....gYOOg......",
+    "......gOg.......",
+    ".......g........",
+    "................",
+    "................",
+    "................",
+]
+HANDBOOK = [
+    "................",
+    "..bbbbbbbbbbb...",
+    ".bBBBBBBBBBBBb..",
+    ".bBBBBYYBBBBBpw.",
+    ".bBBBYYYYBBBBpw.",
+    ".bBBByWWyBBBBpw.",
+    ".bBBBYYYYBBBBpw.",
+    ".bBBByyyyBBBBpw.",
+    ".bBBBBBBBBBBBpw.",
+    ".bBBkkkkkkBBBpw.",
+    ".bBBBBBBBBBBBpw.",
+    ".bBBkkkkBBBBBpw.",
+    ".bBBBBBBBBBBBpw.",
+    ".bbbbbbbbbbbbpw.",
+    "..ppppppppppppw.",
+    "...wwwwwwwwwwww.",
+]
+
+
+def make_sprite(design, pal):
+    im = Image.new("RGBA", (16, 16), T)
+    px = im.load()
+    for y, row in enumerate(design):
+        for x, ch in enumerate(row):
+            if ch != ".":
+                px[x, y] = hx(*pal[ch]) if isinstance(pal[ch], tuple) else hx(pal[ch])
+    return im
+
+
 def main(rp):
     rp = Path(rp)
+    (rp / "textures/entity").mkdir(parents=True, exist_ok=True)
+    make_glowbug_texture().save(rp / "textures/entity/cave_glowbug.png")
+    make_sprite(ESSENCE, {"g": ("#a8e05a", 150), "Y": "#d8ff6b", "W": "#fbffe0", "O": "#8fd14a"}).save(
+        rp / "textures/items/glow_essence.png")
+    make_sprite(HANDBOOK, {"b": "#3b2412", "B": "#6b4426", "Y": "#ffe36b", "W": "#fffde8", "y": "#c48f12",
+                           "k": "#2a1a0d", "p": "#e8dcc0", "w": "#b8a888"}).save(rp / "textures/items/miner_handbook.png")
     for name, color in MARKER_COLORS.items():
         make_marker(color, MARKER_BLOCK, 4).save(rp / "textures/blocks" / f"path_marker_{name}.png")
         make_marker(color, MARKER_ICON, 2).save(rp / "textures/items" / f"path_marker_{name}.png")

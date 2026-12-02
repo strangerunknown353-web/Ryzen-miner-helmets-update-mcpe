@@ -1,0 +1,32 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "ryzen:cave_glowbug",
+      "materials": {
+        "default": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/cave_glowbug"
+      },
+      "geometry": {
+        "default": "geometry.ryzen_cave_glowbug"
+      },
+      "render_controllers": [
+        "controller.render.default"
+      ],
+      "animations": {
+        "fly": "animation.ryzen_cave_glowbug.fly"
+      },
+      "scripts": {
+        "animate": [
+          "fly"
+        ]
+      },
+      "spawn_egg": {
+        "base_color": "#2b2a1e",
+        "overlay_color": "#d8ff6b"
+      }
+    }
+  }
+}

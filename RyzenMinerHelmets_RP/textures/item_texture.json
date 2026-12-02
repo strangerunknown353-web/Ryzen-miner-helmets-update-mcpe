@@ -79,6 +79,15 @@
     },
     "ryzen:glow_bomb": {
       "textures": "textures/items/glow_bomb"
+    },
+    "ryzen:glow_essence": {
+      "textures": "textures/items/glow_essence"
+    },
+    "ryzen:module_lumen_booster": {
+      "textures": "textures/items/module_lumen_booster"
+    },
+    "ryzen:miner_handbook": {
+      "textures": "textures/items/miner_handbook"
     }
   }
 }
