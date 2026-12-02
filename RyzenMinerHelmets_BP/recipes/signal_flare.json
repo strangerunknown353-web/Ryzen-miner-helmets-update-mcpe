@@ -21,6 +21,14 @@
     "result": {
       "item": "ryzen:signal_flare",
       "count": 2
-    }
+    },
+    "unlock": [
+      {
+        "item": "ryzen:miner_flare"
+      },
+      {
+        "item": "minecraft:firework_rocket"
+      }
+    ]
   }
 }

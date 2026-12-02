@@ -28,6 +28,11 @@
     },
     "result": {
       "item": "ryzen:module_ore_scanner"
-    }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:compass"
+      }
+    ]
   }
 }

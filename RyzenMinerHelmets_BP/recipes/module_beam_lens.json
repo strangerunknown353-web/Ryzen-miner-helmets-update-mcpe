@@ -28,6 +28,11 @@
     },
     "result": {
       "item": "ryzen:module_beam_lens"
-    }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:spyglass"
+      }
+    ]
   }
 }

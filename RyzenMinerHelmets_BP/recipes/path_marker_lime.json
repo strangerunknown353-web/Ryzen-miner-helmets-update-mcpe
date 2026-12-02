@@ -21,6 +21,17 @@
     "result": {
       "item": "ryzen:path_marker_lime",
       "count": 4
-    }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:glowstone_dust"
+      },
+      {
+        "item": "minecraft:lime_dye"
+      },
+      {
+        "item": "minecraft:iron_nugget"
+      }
+    ]
   }
 }

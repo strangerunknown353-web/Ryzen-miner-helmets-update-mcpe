@@ -22,6 +22,14 @@
     },
     "result": {
       "item": "ryzen:module_wrench"
-    }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:iron_ingot"
+      },
+      {
+        "item": "minecraft:copper_ingot"
+      }
+    ]
   }
 }

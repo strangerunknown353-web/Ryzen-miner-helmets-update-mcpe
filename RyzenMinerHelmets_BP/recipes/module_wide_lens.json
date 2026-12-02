@@ -28,6 +28,11 @@
     },
     "result": {
       "item": "ryzen:module_wide_lens"
-    }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:glowstone"
+      }
+    ]
   }
 }

@@ -4,17 +4,31 @@
     "description": {
       "identifier": "ryzen:iron_miner_helmet"
     },
-    "tags": ["crafting_table"],
+    "tags": [
+      "crafting_table"
+    ],
     "pattern": [
       "XXX",
       "XTX"
     ],
     "key": {
-      "X": { "item": "minecraft:iron_ingot" },
-      "T": { "item": "minecraft:torch" }
+      "X": {
+        "item": "minecraft:iron_ingot"
+      },
+      "T": {
+        "item": "minecraft:torch"
+      }
     },
     "result": {
       "item": "ryzen:iron_miner_helmet"
-    }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:iron_ingot"
+      },
+      {
+        "item": "minecraft:torch"
+      }
+    ]
   }
 }

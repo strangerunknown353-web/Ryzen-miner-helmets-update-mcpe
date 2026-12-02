@@ -28,6 +28,11 @@
     },
     "result": {
       "item": "ryzen:module_self_repair"
-    }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:diamond"
+      }
+    ]
   }
 }

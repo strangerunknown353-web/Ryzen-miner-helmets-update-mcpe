@@ -21,6 +21,17 @@
     "result": {
       "item": "ryzen:path_marker_purple",
       "count": 4
-    }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:glowstone_dust"
+      },
+      {
+        "item": "minecraft:purple_dye"
+      },
+      {
+        "item": "minecraft:iron_nugget"
+      }
+    ]
   }
 }

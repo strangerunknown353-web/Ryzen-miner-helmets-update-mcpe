@@ -21,6 +21,11 @@
     },
     "result": {
       "item": "ryzen:glowstone_miner_helmet"
-    }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:glowstone"
+      }
+    ]
   }
 }

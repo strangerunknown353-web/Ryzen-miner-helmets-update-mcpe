@@ -21,6 +21,11 @@
     },
     "result": {
       "item": "ryzen:amethyst_miner_helmet"
-    }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:amethyst_shard"
+      }
+    ]
   }
 }

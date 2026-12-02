@@ -21,6 +21,14 @@
     },
     "result": {
       "item": "ryzen:copper_miner_helmet"
-    }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:copper_ingot"
+      },
+      {
+        "item": "minecraft:torch"
+      }
+    ]
   }
 }

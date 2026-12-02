@@ -145,34 +145,38 @@ def glow(size, center, radius, color, alpha):
     return g
 
 
-def showcase(rp, out):
+def showcase(rp, out, version="2.0.0", subtitle="New textures  \u2022  Copper helmet  \u2022  Forehead lamp"):
     W, H = 1920, 1080
     img = cave_bg(W, H)
-    s = 17
     lights = []
     tiles = []
     mats = [m for m in MATS if (rp / f"textures/models/armor/{m}_miner_helmet.png").exists()]
-    per_row = 4 if len(mats) > 6 else 3
+    if len(mats) > 8:
+        per_row, s, step, rowh, y0 = 5, 14, 370, 480, 160
+    elif len(mats) > 6:
+        per_row, s, step, rowh, y0 = 4, 17, 450, 450, 160
+    else:
+        per_row, s, step, rowh, y0 = 3, 17, 450, 450, 160
     for i, m in enumerate(mats):
         arm = Image.open(rp / f"textures/models/armor/{m}_miner_helmet.png")
         r, lp = render(arm, rp / GEO, s)
         col, row = i % per_row, i // per_row
         in_row = min(per_row, len(mats) - row * per_row)
-        x = int(W / 2 - in_row * 450 / 2 + col * 450 + 60)
-        y = 160 + row * 450
+        x = int(W / 2 - in_row * step / 2 + col * step + step * 0.13)
+        y = y0 + row * rowh
         tiles.append((r, (x, y), m))
         lights.append((x + lp[0], y + lp[1]))
     for c in lights:
-        img = Image.alpha_composite(img, glow((W, H), c, 260, (255, 214, 120), 140))
+        img = Image.alpha_composite(img, glow((W, H), c, 15 * s, (255, 214, 120), 140))
     d = ImageDraw.Draw(img)
-    fb, fs = ImageFont.truetype(FONT_B, 30), ImageFont.truetype(FONT_B, 22)
+    fb, fs = ImageFont.truetype(FONT_B, 30), ImageFont.truetype(FONT_B, 22 if s > 15 else 20)
     for r, (x, y), m in tiles:
         img.alpha_composite(r, (x, y))
         icon = Image.open(rp / f"textures/items/{m}_miner_helmet.png").convert("RGBA").resize((64, 64), Image.NEAREST)
-        img.alpha_composite(icon, (x + 280, y + 230))
-        d.text((x + 150, y + 330), f"{m.capitalize()} Miner Helmet", font=fs, fill=(245, 235, 210), anchor="mm")
-    d.text((W // 2, 60), "RYZEN MINER HELMETS  2.0.0", font=ImageFont.truetype(FONT_B, 54), fill=(255, 226, 140), anchor="mm")
-    d.text((W // 2, 112), "New textures  •  Copper helmet  •  Forehead lamp", font=fb, fill=(230, 220, 200), anchor="mm")
+        img.alpha_composite(icon, (x + int(s * 16.5), y + int(s * 13.5)))
+        d.text((x + int(s * 8.8), y + int(s * 19.4)), f"{m.capitalize()} Miner Helmet", font=fs, fill=(245, 235, 210), anchor="mm")
+    d.text((W // 2, 60), f"RYZEN MINER HELMETS  {version}", font=ImageFont.truetype(FONT_B, 54), fill=(255, 226, 140), anchor="mm")
+    d.text((W // 2, 112), subtitle, font=fb, fill=(230, 220, 200), anchor="mm")
     img.convert("RGB").save(out)
 
 
@@ -200,7 +204,7 @@ def before_after(rp_new, rp_old, out):
     img.convert("RGB").save(out)
 
 
-def pack_icon(rp, out, mat="diamond", size=256):
+def pack_icon(rp, out, mat="diamond", size=256, badge=None):
     img = cave_bg(size, size)
     s = 13
     r, lp = render(Image.open(rp / f"textures/models/armor/{mat}_miner_helmet.png"), rp / GEO, s)
@@ -208,6 +212,13 @@ def pack_icon(rp, out, mat="diamond", size=256):
     img = Image.alpha_composite(img, glow((size, size), (x + lp[0], y + lp[1]), 150, (255, 214, 120), 170))
     img.alpha_composite(r, (x, y))
     img.alpha_composite(glow((size, size), (x + lp[0], y + lp[1]), 26, (255, 250, 220), 200))
+    if badge:
+        d = ImageDraw.Draw(img)
+        f = ImageFont.truetype(FONT_B, int(size * 0.17))
+        bx, by = int(size * 0.70), int(size * 0.80)
+        r = int(size * 0.15)
+        d.ellipse([bx - r, by - r, bx + r, by + r], fill=(255, 200, 60), outline=(90, 50, 0), width=max(2, size // 64))
+        d.text((bx, by + 1), badge, font=f, fill=(60, 30, 0), anchor="mm")
     img.save(out)
     return img
 
@@ -329,8 +340,169 @@ if __name__ == "__main__":
     if "--features" in args:
         features(rp, outdir / "whats_new_v2.0.0.png")
     if "--icon" in args:
-        pack_icon(rp, rp / "pack_icon.png")
+        pack_icon(rp, rp / "pack_icon.png", badge="v3")
     if "--lamp" in args:
         lamp_compare(rp, Path(args[args.index("--lamp") + 1]), outdir / "lamp_and_icon_v2.0.0.png")
     if "--before-after" in args:
         before_after(rp, Path(args[args.index("--before-after") + 1]), outdir / "before_after_v2.0.0.png")
+
+
+# ------------------------------------------------------------------ v3 images
+def render_model(tex, cubes, s, flip_alpha=False):
+    """Iso render of plain box-UV cubes (rotations ignored). Returns (img, origin)."""
+    tex = tex.convert("RGBA")
+    if flip_alpha:  # entity_emissive_alpha: alpha 0 = glowing, draw it opaque
+        px = tex.load()
+        for x in range(tex.width):
+            for y in range(tex.height):
+                r, g, b, a = px[x, y]
+                if a == 0 and (r or g or b):
+                    px[x, y] = (r, g, b, 255)
+    minx = min(c["origin"][0] for c in cubes)
+    miny = min(c["origin"][1] for c in cubes)
+    minz = min(c["origin"][2] for c in cubes)
+    img = Image.new("RGBA", (int(16 * s), int(14 * s)), (0, 0, 0, 0))
+    dr = ImageDraw.Draw(img)
+    ox, oy = 2 * s, 10 * s
+    for c in sorted(cubes, key=lambda c: -c["origin"][2]):
+        if 0 in c["size"][:1]:
+            continue
+        o = (c["origin"][0] - minx, c["origin"][1] - miny, c["origin"][2] - minz)
+        for kind, box in cube_regions(c).items():
+            if box[2] - box[0] <= 0 or box[3] - box[1] <= 0:
+                continue
+            draw_face(dr, tex.crop(box), kind, o, tuple(c["size"]), s, ox, oy)
+    return img
+
+
+def glowbug_render(rp, s=40):
+    geo = json.load(open(rp / "models/entity/cave_glowbug.geo.json"))["minecraft:geometry"][0]
+    cubes = [c for b in geo["bones"] for c in b.get("cubes", [])]
+    return render_model(Image.open(rp / "textures/entity/cave_glowbug.png"), cubes, s, flip_alpha=True)
+
+
+def _card(d, x, y, w, h, title, fh):
+    d.rounded_rectangle([x, y, x + w, y + h], 18, fill=(36, 32, 42, 235), outline=(120, 104, 70), width=3)
+    d.text((x + 24, y + 20), title, font=fh, fill=(255, 214, 120))
+
+
+def _icon(img, rp, rel, pos, size=80):
+    img.alpha_composite(Image.open(rp / f"textures/{rel}.png").convert("RGBA").resize((size, size), Image.NEAREST), pos)
+
+
+def gear_image(rp, out):
+    W, H = 1920, 1080
+    img = Image.alpha_composite(cave_bg(W, H), Image.new("RGBA", (W, H), (10, 8, 14, 150)))
+    d = ImageDraw.Draw(img)
+    ft, fh, fb, fs = (ImageFont.truetype(FONT_B, 50), ImageFont.truetype(FONT_B, 30), ImageFont.truetype(FONT_R, 22),
+                      ImageFont.truetype(FONT_R, 19))
+    d.text((W // 2, 55), "New in v3: Gear, Flares & Cave Life", font=ft, fill=(255, 226, 140), anchor="mm")
+
+    # flares
+    _card(d, 50, 110, 900, 440, "Flares", fh)
+    names = [("miner_flare", "Miner's Flare", "light 15 • 2 min", (255, 120, 60)),
+             ("soul_flare", "Soul Flare", "light 12 • 5 min", (90, 220, 255)),
+             ("signal_flare", "Signal Flare", "smoke + sky bursts", (255, 150, 50))]
+    for i, (key, label, note, col) in enumerate(names):
+        fx = 110 + i * 290
+        cube = {"origin": [0, 0, 0], "size": [2, 9, 2], "uv": [0, 0]}
+        fr = render_model(Image.open(rp / f"textures/blocks/{key}.png"), [cube], 24)
+        img.alpha_composite(glow((W, H), (fx + 95, 205), 140, col, 130))
+        img.alpha_composite(fr, (fx + 20, 150))
+        if key == "signal_flare":
+            for k in range(4):
+                d.ellipse([fx + 80 - k * 4, 172 - k * 12, fx + 110 + k * 4, 192 - k * 12], fill=(150, 150, 150, 90))
+        _icon(img, rp, f"items/{key}", (fx + 170, 360), 64)
+        d.text((fx + 110, 470), label, font=fh, fill=(240, 232, 215), anchor="mm")
+        d.text((fx + 110, 505), note, font=fs, fill=(200, 195, 185), anchor="mm")
+
+    # glow bomb
+    _card(d, 980, 110, 890, 440, "Glow Bomb", fh)
+    img.alpha_composite(glow((W, H), (1180, 330), 220, (255, 230, 120), 170))
+    import random
+    rr = random.Random(5)
+    for _ in range(60):
+        a = rr.uniform(0, 6.283)
+        r = rr.uniform(20, 160)
+        x, y = 1180 + math.cos(a) * r, 330 + math.sin(a) * r * 0.7
+        c = rr.choice([(255, 250, 220), (255, 227, 107), (245, 166, 35)])
+        d.rectangle([x, y, x + 7, y + 7], fill=c)
+    _icon(img, rp, "items/glow_bomb", (1130, 280), 100)
+    for i, line in enumerate(["Throw it - it bursts on blocks or mobs", "Lights a 9-spot area for 30 s",
+                              "Snowball + glowstone dust + gunpowder = 4", "or Snowball + Glow Essence = 4"]):
+        d.text((1385, 230 + i * 44), line, font=fs, fill=(230, 225, 215))
+
+    # path markers
+    _card(d, 50, 580, 900, 450, "Cave Path Markers", fh)
+    colors = ["white", "red", "yellow", "lime", "blue", "purple"]
+    for i, c in enumerate(colors):
+        x = 90 + i * 140
+        img.alpha_composite(glow((W, H), (x + 50, 700), 70, (255, 255, 255), 50))
+        _icon(img, rp, f"items/path_marker_{c}", (x, 650), 100)
+        d.text((x + 50, 775), c.capitalize(), font=fs, fill=(220, 215, 205), anchor="mm")
+    for i, line in enumerate(["Stick to floors, walls and ceilings", "Glow at light level 7 - mark your way home",
+                              "Glowstone dust + dye + iron nugget = 4"]):
+        d.text((90, 840 + i * 44), line, font=fb, fill=(230, 225, 215))
+
+    # glowbug
+    _card(d, 980, 580, 890, 450, "Cave Glowbug", fh)
+    bug = glowbug_render(rp, 17)
+    img.alpha_composite(glow((W, H), (1150, 820), 170, (216, 255, 107), 150))
+    img.alpha_composite(bug, (1020, 700))
+    _icon(img, rp, "items/glow_essence", (1330, 650), 80)
+    d.text((1430, 690), "Glow Essence", font=fh, fill=(216, 255, 107), anchor="lm")
+    for i, line in enumerate(["Lives in dark caves below y 40", "Flies away from players",
+                              "Lights the tunnels around it", "Drops 1-2 Glow Essence", "→ Lumen Booster module"]):
+        d.text((1340, 770 + i * 44), line, font=fb, fill=(230, 225, 215))
+    img.convert("RGB").save(out)
+
+
+def modules_image(rp, out):
+    W, H = 1920, 1080
+    img = Image.alpha_composite(cave_bg(W, H), Image.new("RGBA", (W, H), (10, 8, 14, 150)))
+    d = ImageDraw.Draw(img)
+    ft, fh, fb, fs = (ImageFont.truetype(FONT_B, 50), ImageFont.truetype(FONT_B, 28), ImageFont.truetype(FONT_R, 21),
+                      ImageFont.truetype(FONT_R, 19))
+    d.text((W // 2, 55), "New in v3: Upgrade Modules & Miner's Handbook", font=ft, fill=(255, 226, 140), anchor="mm")
+    _card(d, 50, 110, 1100, 920, "Helmet Upgrade Modules", fh)
+    mods = [("beam_lens", "Beam Lens", "Lights the spot you look at (12 blocks)"),
+            ("ore_scanner", "Ore Scanner", "Points to the best ore within 6 blocks"),
+            ("night_optics", "Night Optics", "Night Vision while it's dark"),
+            ("wide_lens", "Wide Lens", "4 extra lights around you"),
+            ("self_repair", "Self-Repair Cell", "+1 durability every 20 seconds"),
+            ("auto_lamp", "Auto-Lamp", "On in the dark, off in daylight"),
+            ("lumen_booster", "Lumen Booster", "+2 lamp brightness (Glow Essence)")]
+    for i, (key, name, desc) in enumerate(mods):
+        y = 170 + i * 104
+        _icon(img, rp, f"items/module_{key}", (90, y), 88)
+        d.text((200, y + 22), name, font=fh, fill=(240, 232, 215))
+        d.text((200, y + 58), desc, font=fb, fill=(205, 200, 190))
+    _icon(img, rp, "items/module_wrench", (720, 180), 88)
+    d.text((830, 205), "Module Wrench", font=fh, fill=(240, 232, 215))
+    d.text((830, 240), "takes the last one out", font=fs, fill=(205, 200, 190))
+    d.text((720, 330), "Slots per helmet", font=fh, fill=(255, 214, 120))
+    slots = [("leather", 1), ("copper", 2), ("chainmail", 2), ("iron", 2), ("amethyst", "2+"), ("glowstone", "2+"),
+             ("gold", 3), ("diamond", 3), ("netherite", 4)]
+    for i, (m, n) in enumerate(slots):
+        x, y = 720 + (i % 3) * 140, 380 + (i // 3) * 110
+        _icon(img, rp, f"items/{m}_miner_helmet", (x, y), 64)
+        d.text((x + 72, y + 32), str(n), font=fh, fill=(255, 240, 200), anchor="lm")
+    d.text((720, 720), "2+ = one module built in", font=fs, fill=(190, 180, 200))
+    d.text((720, 770), "Hold a module and USE it", font=fb, fill=(230, 225, 215))
+    d.text((720, 800), "while wearing your helmet.", font=fb, fill=(230, 225, 215))
+
+    # handbook mock-up
+    _card(d, 1190, 110, 680, 920, "Miner's Handbook", fh)
+    _icon(img, rp, "items/miner_handbook", (1480, 160), 100)
+    panel = [1240, 290, 1820, 760]
+    d.rounded_rectangle(panel, 10, fill=(58, 58, 64), outline=(20, 20, 24), width=4)
+    d.text(((panel[0] + panel[2]) // 2, 320), "Miner's Handbook", font=fh, fill=(255, 255, 255), anchor="mm")
+    for i, label in enumerate(["Guide", "My Helmet", "Settings", "Mining Stats"]):
+        y = 370 + i * 95
+        d.rounded_rectangle([1275, y, 1785, y + 75], 6, fill=(110, 110, 118), outline=(30, 30, 34), width=3)
+        d.text((1530, y + 38), label, font=fh, fill=(255, 255, 255), anchor="mm")
+    for i, line in enumerate(["Free on first join (or book + torch)", "Guide pages for every feature",
+                              "Your helmet: brightness, durability, modules", "Settings: lamp, held/dropped lights,",
+                              "   particles, sounds", "Stats: blocks & ores mined, flares, bombs..."]):
+        d.text((1240, 790 + i * 36), line, font=fs, fill=(225, 220, 210))
+    img.convert("RGB").save(out)

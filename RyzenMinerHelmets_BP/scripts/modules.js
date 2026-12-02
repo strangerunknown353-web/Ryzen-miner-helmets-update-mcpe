@@ -340,6 +340,20 @@ function updateRepair(player, helmet) {
  * Called by the helmet lamp every update cycle.
  * @returns {boolean} whether Auto-Lamp says the lamp should be lit (true when no Auto-Lamp)
  */
+const offsets = new Map();
+
+/** Stable 0-38 even offset per player so scans don't all land on the same tick. */
+export function playerOffset(id) {
+  let o = offsets.get(id);
+  if (o === undefined) {
+    let h = 0;
+    for (const ch of String(id)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    o = (h % 20) * 2;
+    offsets.set(id, o);
+  }
+  return o;
+}
+
 export function updateModules(player, helmet, tick, lampOn, level) {
   const keys = activeModules(helmet);
   if (!keys.length) return true;
@@ -350,13 +364,16 @@ export function updateModules(player, helmet, tick, lampOn, level) {
 
   if (lit && keys.includes("beam")) updateBeam(player, level);
   if (lit && keys.includes("wide")) updateWide(player, level);
-  if (keys.includes("scanner") && tick % 40 < 2) updateScanner(player, settings);
-  if (keys.includes("night") && tick % 20 < 2) updateNight(player, dark);
-  if (keys.includes("repair") && tick % 400 < 2) updateRepair(player, helmet);
+  // spread the heavier work over different ticks for different players
+  const t = tick + playerOffset(player.id);
+  if (keys.includes("scanner") && t % 40 < 2) updateScanner(player, settings);
+  if (keys.includes("night") && t % 20 < 2) updateNight(player, dark);
+  if (keys.includes("repair") && t % 400 < 2) updateRepair(player, helmet);
   return keys.includes("auto") ? dark : true;
 }
 
 export function forgetModuleState(playerId) {
   darkCache.delete(playerId);
+  offsets.delete(playerId);
   nightGiven.delete(playerId);
 }

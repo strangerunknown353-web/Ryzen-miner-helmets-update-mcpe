@@ -1,5 +1,41 @@
 # Changelog
 
+## 3.0.0
+
+### Light engine (Step 1)
+- New light manager: every light source asks for light, the brightest wins when two share a block,
+  and only blocks that need to change are touched. If your head block is taken, the light moves to your feet.
+- **Held-item lights:** 40+ items glow in either hand - torches, lanterns, glowstone, froglights, sea lanterns,
+  lava buckets, end rods, glow berries, flares, markers, Glow Essence, miner helmets and more.
+- **Dropped-item lights:** glowing items lying on the ground light up the area.
+- **Underwater lights:** helmet lamps, lanterns, glowstone etc. work under water (only still water, which is put back
+  afterwards). Torches, campfires and lava stay dark under water.
+- Leftover-light cleanup: every placed light is remembered across reloads, so crashes/unloaded chunks can't leave lights behind.
+- Light blocks for all 15 light levels; per-player settings.
+
+### Helmet upgrade modules (Step 2)
+- 7 modules, installed by using them while wearing a helmet, stored on the helmet (shown in its tooltip):
+  Beam Lens, Ore Scanner, Night Optics, Wide Lens, Self-Repair Cell, Auto-Lamp, Lumen Booster.
+- Module slots: Leather 1, Copper/Chainmail/Iron/Amethyst/Glowstone 2, Gold/Diamond 3, Netherite 4.
+- Module Wrench (64 uses) takes the last module back out.
+
+### New gear & placeables (Step 3)
+- **Amethyst Miner Helmet** (light 12, Ore Scanner built in) and **Glowstone Miner Helmet** (light 15, Wide Lens built in).
+- **Cave Path Markers** in 6 colours - stick to floors, walls and ceilings, light 7.
+- **Soul Flare** (blue, 5 min) and **Signal Flare** (smoke column + sky bursts every 10 s, 1 min).
+- **Glow Bomb** - throw it to light up a 9-spot area for 30 s.
+
+### Living world & UI (Step 4)
+- **Cave Glowbug** - glowing flying bug in dark caves; flees players, lights the cave, drops **Glow Essence**.
+- **Miner's Handbook** (gifted on first join): guide, my helmet, settings switches, mining stats.
+- Mining statistics; chat shortcuts `/scriptevent ryzen:lamp`, `ryzen:handbook`, `ryzen:stats`.
+
+### Release polish (Step 5)
+- Every crafting recipe shows up in the recipe book once you hold one of its key ingredients.
+- Ore Scanner / Night Optics / Self-Repair work is spread over different ticks per player (no lag spikes on servers).
+- New v3 pack icon, full validator (`tools/validate.py`) and 49 script tests (`tools/sim/run.sh`).
+- Requires Minecraft Bedrock 1.26+ (Script API `@minecraft/server` 2.0.0, `@minecraft/server-ui` 2.0.0).
+
 ## 2.0.0
 
 ### Textures (Step 1)

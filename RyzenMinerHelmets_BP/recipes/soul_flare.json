@@ -26,6 +26,11 @@
     "result": {
       "item": "ryzen:soul_flare",
       "count": 4
-    }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:soul_torch"
+      }
+    ]
   }
 }

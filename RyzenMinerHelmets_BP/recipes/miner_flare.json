@@ -26,6 +26,17 @@
     "result": {
       "item": "ryzen:miner_flare",
       "count": 4
-    }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:redstone"
+      },
+      {
+        "item": "minecraft:torch"
+      },
+      {
+        "item": "minecraft:gunpowder"
+      }
+    ]
   }
 }

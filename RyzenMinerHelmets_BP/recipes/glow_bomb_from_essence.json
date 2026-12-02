@@ -18,6 +18,14 @@
     "result": {
       "item": "ryzen:glow_bomb",
       "count": 4
-    }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:snowball"
+      },
+      {
+        "item": "ryzen:glow_essence"
+      }
+    ]
   }
 }

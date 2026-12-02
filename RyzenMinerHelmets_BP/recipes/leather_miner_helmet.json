@@ -4,17 +4,28 @@
     "description": {
       "identifier": "ryzen:leather_miner_helmet"
     },
-    "tags": ["crafting_table"],
+    "tags": [
+      "crafting_table"
+    ],
     "pattern": [
       "XXX",
       "XTX"
     ],
     "key": {
-      "X": { "item": "minecraft:leather" },
-      "T": { "item": "minecraft:torch" }
+      "X": {
+        "item": "minecraft:leather"
+      },
+      "T": {
+        "item": "minecraft:torch"
+      }
     },
     "result": {
       "item": "ryzen:leather_miner_helmet"
-    }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:leather"
+      }
+    ]
   }
 }

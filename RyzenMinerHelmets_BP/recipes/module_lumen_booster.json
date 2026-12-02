@@ -28,6 +28,11 @@
     },
     "result": {
       "item": "ryzen:module_lumen_booster"
-    }
+    },
+    "unlock": [
+      {
+        "item": "ryzen:glow_essence"
+      }
+    ]
   }
 }

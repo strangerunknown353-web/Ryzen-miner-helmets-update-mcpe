@@ -28,6 +28,11 @@
     },
     "result": {
       "item": "ryzen:module_night_optics"
-    }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:golden_carrot"
+      }
+    ]
   }
 }

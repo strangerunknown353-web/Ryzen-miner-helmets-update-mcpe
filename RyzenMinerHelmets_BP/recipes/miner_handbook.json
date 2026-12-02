@@ -17,6 +17,11 @@
     ],
     "result": {
       "item": "ryzen:miner_handbook"
-    }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:book"
+      }
+    ]
   }
 }
